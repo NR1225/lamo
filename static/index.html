@@ -3,439 +3,449 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Сессиялар</title>
+<title>Claude сессиялары</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
 <style>
-  :root {
-    --bg: #08090c; --panel: #0e1016; --panel2: #141720; --line: #1f2330;
-    --text: #d3d8e0; --soft: #a9b0bc; --muted: #6b7282;
-    --red: #ff3b3b; --red-dim: #e05555; --green: #6fd39a; --amber: #e2b55c;
-    --glow: 0 0 12px rgba(255, 59, 59, .35);
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
-    background: radial-gradient(1200px 500px at 50% -200px, rgba(255,40,40,.10), transparent 70%), var(--bg);
-    color: var(--text); font: 14px/1.5 "Segoe UI", system-ui, sans-serif;
-    display: grid; grid-template-rows: auto 1fr; overflow: hidden;
-  }
-  button, input, select { font: inherit; color: inherit; }
+/* VOICE work: a timetable of one person's Claude sessions, read every day
+   IDEA a Swiss station departures board: sessions are departures, times hang large on the left
+   PICTURE 30-day activity strip (sessions per day, finished vs interrupted), hover for the day
+   COLOUR white / black ground, black ink, signal red = interrupted, steel blue = finished (validated)
+   TYPE Archivo expanded 800 for numerals and titles + Archivo for text
+   LAYOUT laptop: thick rule, title + figures + strip across the top, then list | detail; phone: one column, detail replaces list */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--soft:light-dark(#3c3c3c,#c4c4c4);--muted:light-dark(#6b6b6b,#8f8f8f);
+--line:light-dark(#e3e3e3,#262626);--panel:light-dark(#f4f4f4,#161616);--panel2:light-dark(#ebebeb,#1d1d1d);
+--red:light-dark(#e4002b,#ff3048);--ok:light-dark(#3a6fb0,#6b9be0);--amber:light-dark(#9a6200,#e2b55c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;border-top:6px solid var(--red)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.x{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.num{font-variant-numeric:tabular-nums}
 
-  header {
-    display: flex; align-items: center; gap: 16px; padding: 14px 20px;
-    border-bottom: 1px solid var(--line); background: rgba(8,9,12,.8);
-  }
-  .logo { font-weight: 700; letter-spacing: .5px; font-size: 17px; white-space: nowrap; }
-  .logo b { color: var(--red); text-shadow: var(--glow); }
-  .stats { display: flex; gap: 8px; }
-  .chip {
-    padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px;
-    color: var(--soft); background: var(--panel); white-space: nowrap; font-size: 13px;
-  }
-  .chip strong { color: var(--text); }
-  .chip.warn strong { color: var(--amber); }
-  .spacer { flex: 1; }
-  .iconbtn {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 12px; cursor: pointer; color: var(--soft);
-  }
-  .iconbtn:hover { border-color: var(--red-dim); color: var(--text); }
+header{display:flex;align-items:center;gap:20px;padding:14px max(2.4vw,16px);flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(24px,2.6vw,34px)}
+.modes{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.modes button{border:0;background:none;padding:7px 16px;font-weight:600}
+.modes button.on{background:var(--ink);color:var(--bg)}
+.modes b{color:var(--red);margin-left:4px}
+.grow{flex:1}
+.ghost{border:1.5px solid var(--line);background:none;border-radius:6px;padding:7px 14px;color:var(--soft)}
+.ghost:hover{border-color:var(--ink);color:var(--ink)}
 
-  main { display: grid; grid-template-columns: minmax(320px, 420px) 1fr; min-height: 0; }
+.over{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:end;padding:6px max(2.4vw,16px) 18px;border-bottom:1.5px solid var(--ink)}
+.figs{display:flex;gap:28px}
+.fig b{display:block;font-size:clamp(34px,3.6vw,52px)}
+.fig span{color:var(--muted);font-size:13px}
+.fig.alert b{color:var(--red)}
+.strip h2{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--soft)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:76px;border-bottom:1px solid var(--line)}
+.bar{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%;cursor:pointer}
+.bar i{display:block;border-radius:2px 2px 0 0}
+.bar i.ok{background:var(--ok)}
+.bar i.cut{background:var(--red)}
+.bar:hover{background:var(--panel)}
+.bar.today{box-shadow:inset 0 -3px 0 var(--ink)}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+.legend{display:flex;gap:14px;color:var(--soft);font-size:12.5px;margin-left:auto}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:12.5px;opacity:0;transition:opacity .12s;z-index:9;white-space:nowrap}
 
-  /* Сол жақ: тізім */
-  .side { border-right: 1px solid var(--line); display: grid; grid-template-rows: auto 1fr; min-height: 0; }
-  .filters { padding: 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
-  .filters input, .filters select {
-    width: 100%; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 8px; padding: 8px 10px; outline: none;
-  }
-  .filters input:focus, .filters select:focus { border-color: var(--red-dim); box-shadow: var(--glow); }
-  .tabs { display: flex; gap: 6px; }
-  .tab {
-    flex: 1; padding: 6px; text-align: center; border: 1px solid var(--line); border-radius: 8px;
-    background: var(--panel); cursor: pointer; color: var(--soft); font-size: 13px;
-  }
-  .tab.on { border-color: var(--red); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255,59,59,.25); }
-  .list { overflow-y: auto; padding: 4px 8px 20px; }
-  .day { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; margin: 14px 8px 6px; }
-  .item {
-    padding: 10px 12px; border-radius: 10px; cursor: pointer; border: 1px solid transparent;
-    display: grid; gap: 3px; margin-bottom: 2px;
-  }
-  .item:hover { background: var(--panel); }
-  .item.sel { background: var(--panel2); border-color: rgba(255,59,59,.45); box-shadow: var(--glow); }
-  .item .top { display: flex; gap: 8px; align-items: baseline; }
-  .item .title { font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .item .time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .item .meta { color: var(--muted); font-size: 12px; display: flex; gap: 8px; }
-  .item .preview { color: var(--soft); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; align-self: center; }
-  .dot.ok { background: var(--green); }
-  .dot.cut { background: var(--amber); box-shadow: 0 0 8px rgba(226,181,92,.6); }
-  .proj { color: var(--red-dim); }
+main{display:grid;grid-template-columns:minmax(330px,430px) minmax(0,1fr);min-height:0}
+.side{border-right:1.5px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
+.filters{padding:14px 16px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.filters input,.filters select{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 11px;font-size:16px}
+.filters input:focus,.filters select:focus{border-color:var(--ink);outline:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 4px;color:var(--soft);font-size:13.5px}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button.on{background:var(--panel2);color:var(--ink);font-weight:600}
+.list{overflow-y:auto;padding-bottom:30px}
+.day{position:sticky;top:0;background:var(--bg);padding:12px 16px 6px;font-size:13.5px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;z-index:1}
+.day b{font-weight:700}
+.day span{color:var(--muted)}
+.row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:4px 12px;padding:11px 16px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.row:hover{background:var(--panel)}
+.row.sel{background:var(--panel2)}
+.row.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red)}
+.row .t{font-size:21px;grid-row:span 2}
+.row .ti{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m{display:flex;gap:10px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.st{font-weight:600;white-space:nowrap}
+.st.ok{color:var(--ok)}
+.st.cut{color:var(--red)}
+.pj{color:var(--ink);font-weight:600}
 
-  /* Оң жақ: толық мазмұн */
-  .detail { overflow-y: auto; padding: 28px 36px 60px; min-height: 0; }
-  .empty { color: var(--muted); display: grid; place-items: center; height: 100%; text-align: center; }
-  .d-title { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
-  .d-meta { color: var(--soft); display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
-  .d-meta code { color: var(--muted); }
-  .status { font-weight: 600; }
-  .status.ok { color: var(--green); }
-  .status.cut { color: var(--amber); }
-  .actions { display: flex; gap: 8px; margin: 18px 0 26px; flex-wrap: wrap; }
-  .btn {
-    border: 1px solid var(--line); background: var(--panel); border-radius: 10px;
-    padding: 9px 16px; cursor: pointer; color: var(--text);
-  }
-  .btn:hover { border-color: var(--red-dim); }
-  .btn.primary { background: linear-gradient(180deg, #ff4a4a, #c81e1e); border-color: #ff5a5a; box-shadow: var(--glow); font-weight: 600; }
-  .btn.primary:hover { filter: brightness(1.1); }
-  .btn:disabled { opacity: .4; cursor: default; }
-  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 26px 0 10px; }
-  .prompt { display: grid; grid-template-columns: 46px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  .prompt .t { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; }
-  .prompt .x { white-space: pre-wrap; word-break: break-word; }
-  .files code { display: block; color: var(--soft); padding: 3px 0; font-size: 12.5px; word-break: break-all; }
-  .reply {
-    white-space: pre-wrap; word-break: break-word; background: var(--panel); border: 1px solid var(--line);
-    border-left: 3px solid var(--red-dim); border-radius: 10px; padding: 14px 16px; color: var(--soft);
-  }
-  .more { color: var(--red-dim); cursor: pointer; font-size: 13px; padding: 6px 0; }
-  .views { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
-  .view { padding: 8px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-  .view.on { color: var(--text); border-bottom-color: var(--red); }
-  .conv-head { color: var(--muted); font-size: 12.5px; margin: 14px 0; display: flex; gap: 16px; align-items: center; }
-  .conv-head label { cursor: pointer; display: flex; gap: 6px; align-items: center; }
-  .conv-note { color: var(--amber); font-size: 13px; margin-bottom: 10px; }
-  .msg { margin: 14px 0; max-width: 900px; }
-  .msg .who { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-  .msg .who span { font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
-  .msg .body { white-space: pre-wrap; word-break: break-word; padding: 10px 14px; border-radius: 12px; }
-  .msg.user .body { background: #1a1d27; border: 1px solid #262b3a; }
-  .msg.user .who { color: var(--soft); }
-  .msg.ai .who { color: var(--red-dim); }
-  .msg.ai .body { background: var(--panel); border-left: 3px solid var(--red-dim); color: var(--soft); }
-  .tools { margin: 6px 0 6px 14px; padding-left: 12px; border-left: 1px dashed #2a3040; font-size: 12.5px; }
-  .hide-tools .tools { display: none; }
-  .tcall { color: var(--muted); padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tcall b { color: #8fa3c8; font-weight: 600; }
-  .tcall span { font-family: Consolas, monospace; }
-  .tres summary { color: #59606e; cursor: pointer; padding: 1px 0; font-size: 12px; }
-  .tres.err summary { color: var(--red-dim); }
-  .tres pre { background: #0b0d12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 4px 0 8px;
-    max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--soft); font-size: 12px; }
-  .modes { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-  .mode { padding: 5px 14px; border-radius: 8px; cursor: pointer; color: var(--soft); font-size: 13.5px; white-space: nowrap; }
-  .mode.on { background: var(--panel2); color: var(--text); box-shadow: inset 0 -2px 0 var(--red); }
-  .mode span { color: var(--amber); font-weight: 600; }
-  body.work main { display: none; }
-  .board { overflow-y: auto; padding: 22px 26px 60px; min-height: 0; }
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 16px; align-items: start; }
-  .col h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 10px; }
-  .col h2 b { color: var(--text); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-  .card.doing { border-color: rgba(255,59,59,.45); box-shadow: var(--glow); }
-  .card.blocked { border-color: rgba(226,181,92,.5); }
-  .card .ct { font-weight: 600; margin-bottom: 4px; }
-  .card .cm { color: var(--muted); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .card .blk { color: var(--amber); font-size: 13px; margin: 6px 0; }
-  .card .steps { font-size: 12.5px; color: var(--soft); border-left: 2px solid var(--line); padding-left: 10px; margin: 8px 0; }
-  .card .steps div { padding: 2px 0; }
-  .card .steps i { color: var(--muted); font-style: normal; font-variant-numeric: tabular-nums; margin-right: 6px; }
-  .card .nx { font-size: 12.5px; color: var(--text); margin: 6px 0; }
-  .card .nx div::before { content: '→ '; color: var(--red-dim); }
-  .card .cb { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-  .card .cb button { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; color: var(--soft); }
-  .card .cb button:hover { border-color: var(--red-dim); color: var(--text); }
-  .donelist { margin-top: 26px; }
-  .donelist div { padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--soft); font-size: 13px; }
-  .donelist i { color: var(--muted); font-style: normal; margin-right: 8px; }
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel2);
-    border: 1px solid var(--red-dim); padding: 10px 18px; border-radius: 10px; box-shadow: var(--glow);
-    opacity: 0; transition: opacity .2s; pointer-events: none;
-  }
-  .toast.show { opacity: 1; }
-  ::-webkit-scrollbar { width: 10px; }
-  ::-webkit-scrollbar-thumb { background: #232838; border-radius: 10px; border: 2px solid var(--bg); }
+.detail{overflow-y:auto;padding:26px clamp(16px,3vw,44px) 60px;min-height:0}
+.empty{color:var(--muted);display:grid;place-items:center;height:100%;text-align:center}
+.back{display:none}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:start}
+.dh .big{font-size:clamp(40px,4.4vw,64px);grid-row:span 3}
+.dh h2{margin:4px 0 0;font-size:clamp(22px,2.2vw,30px)}
+.dh .m{color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px}
+.dh code{color:var(--muted);overflow-wrap:anywhere;font-size:12.5px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 18px}
+.btn{border:1.5px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 16px;min-height:42px}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.go:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default}
+.tabs{display:flex;gap:22px;border-bottom:1.5px solid var(--line);margin-bottom:8px}
+.tabs button{border:0;background:none;padding:8px 0;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+h3{font-size:14px;margin:24px 0 8px;font-weight:700}
+h3 span{color:var(--muted);font-weight:400}
+.pr{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pr .t{color:var(--muted);font-size:13px;padding-top:1px}
+.pr .x2{white-space:pre-wrap;overflow-wrap:anywhere}
+.files code{display:block;color:var(--soft);padding:3px 0;font-size:12.5px;overflow-wrap:anywhere}
+.reply{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-left:4px solid var(--ok);border-radius:0 6px 6px 0;padding:14px 16px;color:var(--soft)}
+.more{background:none;border:0;color:var(--red);padding:6px 0;font-weight:600}
+.ch{color:var(--muted);font-size:13px;margin:12px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ch label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.msg{margin:14px 0;max-width:880px}
+.msg .w{font-size:12.5px;font-weight:700;margin-bottom:4px}
+.msg .w span{font-weight:400;color:var(--muted);margin-left:6px}
+.msg .b{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:6px}
+.msg.u .b{background:var(--panel2)}
+.msg.a .w{color:var(--red)}
+.msg.a .b{border-left:3px solid var(--red);background:var(--panel);color:var(--soft);border-radius:0 6px 6px 0}
+.tools{margin:4px 0 4px 16px;padding-left:12px;border-left:1.5px dashed var(--line);font-size:12.5px}
+.notools .tools{display:none}
+.tc{color:var(--muted);padding:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc b{color:var(--ink);font-weight:600}
+.tc span{font-family:Consolas,monospace}
+.tr summary{color:var(--muted);cursor:pointer;font-size:12px}
+.tr.err summary{color:var(--red)}
+.tr pre{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;margin:4px 0 8px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--soft)}
+
+.board{overflow-y:auto;padding:22px max(2.4vw,16px) 60px;min-height:0}
+body.work main{display:none}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+.col h2{font-size:15px;margin:0 0 10px;padding-bottom:8px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+.col h2 b{font-size:22px}
+.card{border:1.5px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;background:var(--bg)}
+.card.doing{border-color:var(--ink)}
+.card.blocked{border-color:var(--red)}
+.card .ct{font-weight:700;font-size:15.5px;margin-bottom:4px}
+.card .cm{color:var(--muted);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap}
+.card .bk{color:var(--red);font-size:13.5px;margin:8px 0;font-weight:600}
+.card .sp{font-size:13px;color:var(--soft);border-left:2px solid var(--line);padding-left:10px;margin:10px 0}
+.card .sp div{padding:2px 0}
+.card .sp i{color:var(--muted);font-style:normal;margin-right:8px}
+.card .nx{font-size:13.5px;margin:8px 0}
+.card .nx div::before{content:"→ ";color:var(--red);font-weight:700}
+.card .cb{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.card .cb button{font-size:12.5px;padding:5px 10px;border-radius:6px;border:1.5px solid var(--line);background:none;color:var(--soft)}
+.card .cb button:hover{border-color:var(--ink);color:var(--ink)}
+.nil{color:var(--muted);font-size:13px;padding:6px 0}
+.done{margin-top:30px}
+.done h2{font-size:15px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin:0}
+.done>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.done i{color:var(--muted);font-style:normal}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+
+@media(max-width:900px){.over{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body{overflow:auto;height:auto;display:block}
+ main{grid-template-columns:minmax(0,1fr)}
+ .side{border-right:0}.list{overflow:visible}
+ .detail{display:none;overflow:visible}
+ body.has-sel .side{display:none}
+ body.has-sel .detail{display:block}
+ .back{display:inline-block;margin-bottom:14px}
+ .figs{gap:18px;flex-wrap:wrap}
+ .dh{grid-template-columns:minmax(0,1fr)}.dh .big{grid-row:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><b>◆</b> Claude Сессиялар</div>
-  <div class="modes"><div class="mode on" data-m="sessions">Сессиялар</div><div class="mode" data-m="work">Жұмыс <span id="work-count"></span></div></div>
-  <div class="stats" id="stats"></div>
-  <div class="spacer"></div>
-  <button class="iconbtn" id="refresh" title="Жаңарту">⟳ Жаңарту</button>
+  <h1 class="x">Claude сессиялары</h1>
+  <div class="modes" role="tablist">
+    <button class="on" data-m="sessions">Сессиялар</button>
+    <button data-m="work">Жұмыс<b id="wcount"></b></button>
+  </div>
+  <div class="grow"></div>
+  <button class="ghost" id="refresh">Жаңарту</button>
 </header>
+<section class="over">
+  <div class="figs" id="figs"></div>
+  <div class="strip">
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <h2 id="finding">Соңғы 30 күн</h2>
+      <div class="legend"><span><i style="background:var(--ok)"></i>аяқталған</span><span><i style="background:var(--red)"></i>үзілген</span></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div class="axis num" id="axis"></div>
+  </div>
+</section>
 <main>
   <section class="side">
     <div class="filters">
-      <input id="q" type="search" placeholder="Іздеу: тақырып, сұрау, жоба...  ( / )" autocomplete="off">
+      <input id="q" type="search" placeholder="Іздеу: тақырып, сұрау, жоба  ( / )" autocomplete="off">
       <select id="proj"></select>
-      <div class="tabs">
-        <div class="tab on" data-f="all">Барлығы</div>
-        <div class="tab" data-f="cut">⚠ Үзілген</div>
-        <div class="tab" data-f="ok">✓ Аяқталған</div>
+      <div class="seg" id="seg">
+        <button class="on" data-f="all">Барлығы</button><button data-f="cut">Үзілген</button><button data-f="ok">Аяқталған</button>
       </div>
     </div>
     <div class="list" id="list"></div>
   </section>
-  <section class="detail" id="detail">
-    <div class="empty">Сол жақтан сессияны таңдаңыз<br><br>↑ ↓ — ауысу · Enter — жалғастыру</div>
-  </section>
+  <section class="detail" id="detail"><div class="empty">Сол жақтан сессияны таңдаңыз<br>↑ ↓ ауысу · Enter жалғастыру</div></section>
 </main>
 <section class="board" id="board" hidden></section>
+<div class="tip" id="tip"></div>
 <div class="toast" id="toast"></div>
 
 <script>
+{
 const MONTHS = ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+const DAYS = ['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
+const TS = { doing: 'Жүріп жатыр', blocked: 'Тоқтап тұр', paused: 'Кейінге қалған', done: 'Бітті' };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let all = [], shown = [], filter = 'all', selected = null, view = localStorage.getItem('view') || 'sum';
-
 const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+let all = [], shown = [], tasks = [], filter = 'all', selected = null, mode = 'sessions';
+let view = localStorage.getItem('view') || 'sum';
+const convCache = {};
+
 function dayLabel(d) {
-  const today = new Date(); today.setHours(0,0,0,0);
+  const t = new Date(); t.setHours(0,0,0,0);
   const x = new Date(d); x.setHours(0,0,0,0);
-  const diff = Math.round((today - x) / 864e5);
+  const diff = Math.round((t - x) / 864e5);
   if (diff === 0) return 'Бүгін';
   if (diff === 1) return 'Кеше';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== today.getFullYear() ? ' ' + d.getFullYear() : ''}`;
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== t.getFullYear() ? ' ' + d.getFullYear() : ''}`;
 }
-function fullDate(s) { if (!s) return '—'; const d = new Date(s); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${hm(d)}`; }
+const shortTime = iso => { if (!iso) return ''; const d = new Date(iso); return dayLabel(d) === 'Бүгін' ? hm(d) : `${dayLabel(d)}, ${hm(d)}`; };
+const fullDate = iso => { if (!iso) return '—'; const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${hm(d)}`; };
 
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200);
-}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
 async function post(url, body) {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Claude-Sessions': '1' }, body: JSON.stringify(body || {}) });
   return r.json();
 }
 
+/* ---------- overview: key figures + 30-day strip ---------- */
+function overview() {
+  const today = dkey(new Date());
+  const todayN = all.filter(s => s.end && dkey(new Date(s.end)) === today).length;
+  const cut = all.filter(s => !s.finished).length;
+  const open = tasks.filter(t => t.status !== 'done').length;
+  $('#figs').innerHTML = [[todayN, 'бүгін'], [open, 'ашық тапсырма', open > 0], [cut, 'үзілген', cut > 0], [all.length, 'барлығы']]
+    .map(([n, l, a]) => `<div class="fig ${a ? 'alert' : ''}"><b class="x num">${n}</b><span>${l}</span></div>`).join('');
+  const days = [];
+  for (let i = 29; i >= 0; i--) { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - i); days.push({ d, k: dkey(d), ok: 0, cut: 0 }); }
+  const byKey = Object.fromEntries(days.map(x => [x.k, x]));
+  for (const s of all) { const x = byKey[dkey(new Date(s.end || s.start))]; if (x) s.finished ? x.ok++ : x.cut++; }
+  const max = Math.max(1, ...days.map(x => x.ok + x.cut));
+  const total = days.reduce((a, x) => a + x.ok + x.cut, 0);
+  const peak = days.reduce((a, x) => (x.ok + x.cut > a.ok + a.cut ? x : a), days[0]);
+  $('#finding').textContent = total
+    ? `Соңғы 30 күнде ${total} сессия, ең көбі ${peak.d.getDate()} ${MONTHS[peak.d.getMonth()]} (${peak.ok + peak.cut})`
+    : 'Соңғы 30 күнде сессия жоқ';
+  const h = v => `calc(${(v / max) * 100}% - 2px)`;
+  $('#bars').innerHTML = days.map(x => `<div class="bar ${x.k === today ? 'today' : ''}" data-k="${x.k}"
+    data-tip="${x.d.getDate()} ${MONTHS[x.d.getMonth()]}, ${DAYS[x.d.getDay()]} · ${x.ok + x.cut} сессия${x.cut ? `, ${x.cut} үзілген` : ''}">
+    ${x.ok ? `<i class="ok" style="height:${h(x.ok)}"></i>` : ''}${x.cut ? `<i class="cut" style="height:${h(x.cut)}"></i>` : ''}</div>`).join('');
+  const f = d => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
+  $('#axis').innerHTML = `<span>${f(days[0].d)}</span><span>${f(days[15].d)}</span><span>бүгін</span>`;
+}
+const tip = $('#tip');
+$('#bars').addEventListener('mousemove', e => {
+  const b = e.target.closest('.bar'); if (!b) { tip.style.opacity = 0; return; }
+  tip.textContent = b.dataset.tip; tip.style.opacity = 1;
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12)) + 'px'; tip.style.top = (e.clientY - 38) + 'px';
+});
+$('#bars').addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+$('#bars').addEventListener('click', e => {
+  const b = e.target.closest('.bar'); if (!b) return;
+  const label = dayLabel(new Date(b.dataset.k + 'T12:00:00'));
+  setMode('sessions');
+  [...document.querySelectorAll('.day')].find(x => x.dataset.l === label)?.scrollIntoView({ block: 'start' });
+});
+
+/* ---------- list ---------- */
 async function load() {
-  const r = await fetch('/api/sessions').then(r => r.json());
-  all = r.sessions;
+  all = (await fetch('/api/sessions').then(r => r.json())).sessions;
   const projects = [...new Set(all.map(s => s.project).filter(Boolean))].sort();
   const cur = $('#proj').value;
-  $('#proj').innerHTML = `<option value="">Барлық жобалар</option><option value="-">Жобасыз</option>` +
-    projects.map(p => `<option ${p === cur ? 'selected' : ''}>${esc(p)}</option>`).join('');
-  if (cur) $('#proj').value = cur;
-  const today = dayLabel(new Date());
-  const todayCount = all.filter(s => s.end && dayLabel(new Date(s.end)) === today).length;
-  const cut = all.filter(s => !s.finished).length;
-  $('#stats').innerHTML =
-    `<span class="chip"><strong>${all.length}</strong> сессия</span>` +
-    `<span class="chip"><strong>${todayCount}</strong> бүгін</span>` +
-    `<span class="chip warn"><strong>${cut}</strong> үзілген</span>`;
-  render();
+  $('#proj').innerHTML = `<option value="">Барлық жобалар</option><option value="-">Жобасыз</option>` + projects.map(p => `<option>${esc(p)}</option>`).join('');
+  $('#proj').value = cur;
+  overview(); render();
 }
 
 function render() {
-  const q = $('#q').value.trim().toLowerCase();
-  const p = $('#proj').value;
-  shown = all.filter(s =>
-    (filter === 'all' || (filter === 'cut' ? !s.finished : s.finished)) &&
-    (!p || (p === '-' ? !s.project : s.project === p)) &&
-    (!q || q.split(/\s+/).every(w => s.search.includes(w))));
-  let html = '', last = '';
+  const q = $('#q').value.trim().toLowerCase(), p = $('#proj').value;
+  shown = all.filter(s => (filter === 'all' || (filter === 'cut' ? !s.finished : s.finished)) &&
+    (!p || (p === '-' ? !s.project : s.project === p)) && (!q || q.split(/\s+/).every(w => s.search.includes(w))));
+  const groups = [];
   for (const s of shown) {
-    const d = new Date(s.end || s.start);
-    const label = dayLabel(d);
-    if (label !== last) { html += `<div class="day">${label}</div>`; last = label; }
-    html += `<div class="item ${s.id === selected ? 'sel' : ''}" data-id="${s.id}">
-      <div class="top"><span class="dot ${s.finished ? 'ok' : 'cut'}"></span>
-        <span class="title">${esc(s.title)}</span><span class="time">${hm(d)}</span></div>
-      <div class="meta">${s.project ? `<span class="proj">${esc(s.project)}</span>` : ''}
-        <span>${s.turns} сұрау</span>${s.files ? `<span>${s.files} файл</span>` : ''}</div>
-      <div class="preview">${esc(s.preview)}</div></div>`;
+    const d = new Date(s.end || s.start), l = dayLabel(d);
+    if (!groups.length || groups[groups.length - 1].l !== l) groups.push({ l, d, items: [] });
+    groups[groups.length - 1].items.push(s);
   }
-  $('#list').innerHTML = html || `<div class="empty" style="height:200px">Ештеңе табылмады</div>`;
+  $('#list').innerHTML = groups.map(g => `<div class="day" data-l="${esc(g.l)}"><b>${esc(g.l)}</b><span>${DAYS[g.d.getDay()]} · ${g.items.length}</span></div>` +
+    g.items.map(s => `<div class="row ${s.id === selected ? 'sel' : ''}" data-id="${s.id}">
+      <div class="t x num">${hm(new Date(s.end || s.start))}</div>
+      <div class="ti">${esc(s.title)}</div>
+      <div class="m"><span class="st ${s.finished ? 'ok' : 'cut'}">${s.finished ? '✓ аяқталған' : '⚠ үзілген'}</span>
+        ${s.project ? `<span class="pj">${esc(s.project)}</span>` : ''}<span>${s.turns} сұрау</span>${s.files ? `<span>${s.files} файл</span>` : ''}</div>
+    </div>`).join('')).join('') || `<div class="empty" style="height:200px">Ештеңе табылмады</div>`;
 }
 
+/* ---------- detail ---------- */
 async function select(id, scroll) {
-  selected = id;
-  document.querySelectorAll('.item').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
-  if (scroll) document.querySelector(`.item[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+  selected = id; document.body.classList.add('has-sel');
+  document.querySelectorAll('.row').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
+  if (scroll) document.querySelector(`.row[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
   const e = await fetch('/api/session/' + id).then(r => r.ok ? r.json() : null);
   if (!e || selected !== id) return;
-  const prompts = e.prompts || [];
-  const LIMIT = 30;
-  const promptHtml = list => list.map(p => `<div class="prompt"><div class="t">${p.time ? hm(new Date(p.time)) : ''}</div><div class="x">${esc(p.text)}</div></div>`).join('');
+  const prompts = e.prompts || [], LIMIT = 30;
+  const ph = list => list.map(p => `<div class="pr"><div class="t num">${p.time ? hm(new Date(p.time)) : ''}</div><div class="x2">${esc(p.text)}</div></div>`).join('');
+  const end = new Date(e.end || e.start);
   $('#detail').innerHTML = `
-    <h1 class="d-title">${esc(e.title || 'Атаусыз сессия')}</h1>
-    <div class="d-meta">
-      <span class="status ${e.finished ? 'ok' : 'cut'}">${e.finished ? '✓ Аяқталған' : '⚠ Ортада үзілген'}</span>
-      ${e.project ? `<span class="proj">${esc(e.project)}</span>` : ''}
-      <span>${fullDate(e.start)} → ${fullDate(e.end)}</span>
-      <span><code>${esc(e.cwd)}</code></span>
+    <button class="ghost back" id="back">← Тізім</button>
+    <div class="dh">
+      <div class="big x num">${hm(end)}</div>
+      <h2 class="x">${esc(e.title || 'Атаусыз сессия')}</h2>
+      <div class="m"><span class="st ${e.finished ? 'ok' : 'cut'}">${e.finished ? '✓ Аяқталған' : '⚠ Ортада үзілген'}</span>
+        ${e.project ? `<span class="pj">${esc(e.project)}</span>` : ''}<span class="num">${fullDate(e.start)} → ${fullDate(e.end)}</span><span>${prompts.length} сұрау</span></div>
+      <div class="m"><code>${esc(e.cwd)}</code></div>
     </div>
-    <div class="actions">
-      <button class="btn primary" id="a-resume">▶ Жалғастыру</button>
-      <button class="btn" id="a-note" ${e.note ? '' : 'disabled title="Бұл сессия үшін Obsidian жазбасы жоқ"'}>Obsidian жазбасы</button>
-      <button class="btn" id="a-folder">Папканы ашу</button>
+    <div class="acts">
+      <button class="btn go" id="a-resume">▶ Жалғастыру</button>
+      <button class="btn" id="a-note" ${e.note ? '' : 'disabled title="Obsidian жазбасы жоқ"'}>Obsidian</button>
+      <button class="btn" id="a-folder">Папка</button>
       <button class="btn" id="a-copy">ID көшіру</button>
     </div>
-    <div class="views">
-      <div class="view ${view === 'sum' ? 'on' : ''}" data-v="sum">Қысқаша</div>
-      <div class="view ${view === 'conv' ? 'on' : ''}" data-v="conv">Толық әңгіме</div>
-    </div>
+    <div class="tabs"><button data-v="sum" class="${view === 'sum' ? 'on' : ''}">Қысқаша</button><button data-v="conv" class="${view === 'conv' ? 'on' : ''}">Толық әңгіме</button></div>
     <div id="v-sum" ${view === 'sum' ? '' : 'hidden'}>
-    <h3>Сұраулар (${prompts.length})</h3>
-    ${prompts.length > LIMIT ? `<div class="more" id="more">↑ Алдыңғы ${prompts.length - LIMIT} сұрауды көрсету</div>` : ''}
-    <div id="prompts">${promptHtml(prompts.slice(-LIMIT))}</div>
-    ${e.files?.length ? `<h3>Өзгерген файлдар (${e.files.length})</h3><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div>` : ''}
-    <h3>Claude-тың соңғы жауабы</h3>
-    <div class="reply">${esc(e.last_reply || '—')}</div>
+      <h3>Сұраулар <span>${prompts.length}</span></h3>
+      ${prompts.length > LIMIT ? `<button class="more" id="more">↑ Алдыңғы ${prompts.length - LIMIT} сұрау</button>` : ''}
+      <div id="prompts">${ph(prompts.slice(-LIMIT))}</div>
+      ${e.files?.length ? `<h3>Өзгерген файлдар <span>${e.files.length}</span></h3><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div>` : ''}
+      <h3>Claude-тың соңғы жауабы</h3><div class="reply">${esc(e.last_reply || '—')}</div>
     </div>
-    <div id="v-conv" ${view === 'conv' ? '' : 'hidden'}><div class="empty" style="height:120px">Жүктелуде...</div></div>`;
-  document.querySelectorAll('.view').forEach(v => v.onclick = () => setView(v.dataset.v, id));
-  if (view === 'conv') loadConversation(id);
-  $('#a-resume').onclick = () => resumeSel();
-  $('#a-note').onclick = async () => (await post('/api/open-note', { id })).ok ? toast('Obsidian ашылды') : toast('Жазба табылмады');
-  $('#a-folder').onclick = async () => (await post('/api/open-folder', { id })).ok ? toast('Папка ашылды') : toast('Папка жоқ');
+    <div id="v-conv" ${view === 'conv' ? '' : 'hidden'}><div class="empty" style="height:120px">Жүктелуде…</div></div>`;
+  $('#back').onclick = () => document.body.classList.remove('has-sel');
+  $('#a-resume').onclick = resumeSel;
+  $('#a-note').onclick = async () => toast((await post('/api/open-note', { id })).ok ? 'Obsidian ашылды' : 'Жазба табылмады');
+  $('#a-folder').onclick = async () => toast((await post('/api/open-folder', { id })).ok ? 'Папка ашылды' : 'Папка жоқ');
   $('#a-copy').onclick = () => navigator.clipboard.writeText(id).then(() => toast('ID көшірілді'));
-  const more = $('#more');
-  if (more) more.onclick = () => { $('#prompts').innerHTML = promptHtml(prompts); more.remove(); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.v, id));
+  const more = $('#more'); if (more) more.onclick = () => { $('#prompts').innerHTML = ph(prompts); more.remove(); };
+  if (view === 'conv') loadConversation(id);
   $('#detail').scrollTop = 0;
 }
 
 function setView(v, id) {
   view = v; localStorage.setItem('view', v);
-  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $('#v-sum').hidden = v !== 'sum'; $('#v-conv').hidden = v !== 'conv';
   if (v === 'conv') loadConversation(id);
 }
 
-const convCache = {};
 async function loadConversation(id) {
-  const box = $('#v-conv');
-  if (!box || box.dataset.id === id) return;
-  box.dataset.id = id;
+  const box = $('#v-conv'); if (!box || box.dataset.id === id) return; box.dataset.id = id;
   const c = convCache[id] || await fetch(`/api/session/${id}/conversation`).then(r => r.ok ? r.json() : null);
-  if (!c || selected !== id) return;
-  convCache[id] = c;
-  const tools = c.items.filter(x => x.k === 'tool').length;
-  let html = `<div class="conv-head">${c.items.length} жазба · ${tools} құрал шақыруы
-    <label><input type="checkbox" id="show-tools" ${localStorage.getItem('tools') === '0' ? '' : 'checked'}> құралдарды көрсету</label></div>`;
-  if (c.truncated) html += `<div class="conv-note">Сессия өте ұзын: соңғы ${c.items.length} жазба көрсетілген (барлығы ${c.total}).</div>`;
-  let i = 0;
-  const items = c.items;
-  while (i < items.length) {
-    const x = items[i];
-    const t = x.time ? hm(new Date(x.time)) : '';
-    if (x.k === 'user') {
-      html += `<div class="msg user"><div class="who">Сіз <span>${t}</span></div><div class="body">${esc(x.text)}</div></div>`; i++;
-    } else if (x.k === 'assistant') {
-      html += `<div class="msg ai"><div class="who">Claude <span>${t}</span></div><div class="body">${esc(x.text)}</div></div>`; i++;
+  if (!c || selected !== id) return; convCache[id] = c;
+  const items = c.items, nTools = items.filter(x => x.k === 'tool').length, hide = localStorage.getItem('tools') === '0';
+  let h = `<div class="ch"><span class="num">${items.length} жазба · ${nTools} құрал</span><label><input type="checkbox" id="st" ${hide ? '' : 'checked'}> құралдарды көрсету</label></div>`;
+  if (c.truncated) h += `<div class="ch" style="color:var(--amber)">Өте ұзын сессия: соңғы ${items.length} жазба (барлығы ${c.total}).</div>`;
+  for (let i = 0; i < items.length;) {
+    const x = items[i], t = x.time ? hm(new Date(x.time)) : '';
+    if (x.k === 'user' || x.k === 'assistant') {
+      h += `<div class="msg ${x.k === 'user' ? 'u' : 'a'}"><div class="w">${x.k === 'user' ? 'Сіз' : 'Claude'}<span class="num">${t}</span></div><div class="b">${esc(x.text)}</div></div>`; i++;
     } else {
-      // Қатар келген құрал шақырулары мен нәтижелерін бір топқа жинау
-      let g = '', n = 0;
+      let g = '';
       while (i < items.length && (items[i].k === 'tool' || items[i].k === 'result')) {
-        const y = items[i];
-        if (y.k === 'tool') { n++; g += `<div class="tcall"><b>${esc(y.name)}</b> <span>${esc(y.text)}</span></div>`; }
-        else g += `<details class="tres ${y.error ? 'err' : ''}"><summary>${y.error ? 'қате' : 'нәтиже'} · ${y.text.length} таңба</summary><pre>${esc(y.text)}</pre></details>`;
-        i++;
+        const y = items[i++];
+        g += y.k === 'tool' ? `<div class="tc"><b>${esc(y.name)}</b> <span>${esc(y.text)}</span></div>`
+          : `<details class="tr ${y.error ? 'err' : ''}"><summary>${y.error ? 'қате' : 'нәтиже'} · ${y.text.length} таңба</summary><pre>${esc(y.text)}</pre></details>`;
       }
-      html += `<div class="tools">${g || '<div class="tcall"><span>…</span></div>'}</div>`;
+      h += `<div class="tools">${g}</div>`;
     }
   }
-  box.innerHTML = html;
-  box.classList.toggle('hide-tools', localStorage.getItem('tools') === '0');
-  $('#show-tools').onchange = ev => { localStorage.setItem('tools', ev.target.checked ? '1' : '0'); box.classList.toggle('hide-tools', !ev.target.checked); };
+  box.innerHTML = h; box.classList.toggle('notools', hide);
+  $('#st').onchange = ev => { localStorage.setItem('tools', ev.target.checked ? '1' : '0'); box.classList.toggle('notools', !ev.target.checked); };
 }
 
-let tasks = [], mode = 'sessions';
-const TS = { doing: ['⏳', 'Жүріп жатыр'], blocked: ['⛔', 'Тоқтап тұр'], paused: ['⏸', 'Кейінге қалған'], done: ['✅', 'Бітті'] };
-function shortTime(iso) { if (!iso) return ''; const d = new Date(iso); return dayLabel(d) === 'Бүгін' ? hm(d) : `${dayLabel(d)}, ${hm(d)}`; }
+async function resumeSel() { if (!selected) return; toast((await post('/api/resume', { id: selected })).ok ? 'Терминалда ашылып жатыр…' : 'Ашылмады'); }
 
+/* ---------- work board ---------- */
 async function loadTasks() {
   tasks = (await fetch('/api/tasks').then(r => r.json())).tasks;
   const open = tasks.filter(t => t.status !== 'done').length;
-  $('#work-count').textContent = open ? `· ${open}` : '';
+  $('#wcount').textContent = open ? ` ${open}` : '';
+  if (all.length) overview();
   if (mode === 'work') renderBoard();
 }
-
 function card(t) {
-  const steps = (t.steps || []).slice(-4);
-  const sess = (t.known_sessions || []).slice(-1)[0];
+  const sess = (t.known_sessions || []).slice(-1)[0], steps = (t.steps || []).slice(-4);
   return `<div class="card ${t.status}">
     <div class="ct">${esc(t.title)}</div>
-    <div class="cm">${t.project ? `<span class="proj">${esc(t.project)}</span>` : ''}<span>${shortTime(t.updated)}</span><span>#${t.id}</span></div>
-    ${t.blocker ? `<div class="blk">⛔ ${esc(t.blocker)}</div>` : ''}
-    ${steps.length ? `<div class="steps">${steps.map(x => `<div><i>${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div>` : ''}
+    <div class="cm">${t.project ? `<span class="pj">${esc(t.project)}</span>` : ''}<span class="num">${shortTime(t.updated)}</span><span>#${esc(t.id)}</span></div>
+    ${t.blocker ? `<div class="bk">⛔ ${esc(t.blocker)}</div>` : ''}
+    ${steps.length ? `<div class="sp">${steps.map(x => `<div><i class="num">${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div>` : ''}
     ${(t.next || []).length ? `<div class="nx">${t.next.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
     <div class="cb">
-      ${sess ? `<button data-act="session" data-s="${sess}">Сессияны ашу</button><button data-act="resume" data-s="${sess}">▶ Жалғастыру</button>` : ''}
-      ${t.status !== 'done' ? `<button data-act="done" data-id="${t.id}">✅ Бітті</button>` : ''}
-      ${t.status === 'doing' ? `<button data-act="paused" data-id="${t.id}">⏸ Кейінге</button>` : ''}
-      ${t.status !== 'doing' && t.status !== 'done' ? `<button data-act="doing" data-id="${t.id}">⏳ Қайта бастау</button>` : ''}
+      ${sess ? `<button data-act="session" data-s="${sess}">Сессия</button><button data-act="resume" data-s="${sess}">▶ Жалғастыру</button>` : ''}
+      ${t.status !== 'done' ? `<button data-act="done" data-id="${esc(t.id)}">✓ Бітті</button>` : ''}
+      ${t.status === 'doing' ? `<button data-act="paused" data-id="${esc(t.id)}">Кейінге</button>` : ''}
+      ${t.status !== 'doing' && t.status !== 'done' ? `<button data-act="doing" data-id="${esc(t.id)}">Қайта бастау</button>` : ''}
     </div></div>`;
 }
-
 function renderBoard() {
-  const col = st => {
-    const list = tasks.filter(t => t.status === st);
-    return `<div class="col"><h2>${TS[st][0]} ${TS[st][1]} <b>${list.length}</b></h2>${list.map(card).join('') || '<div class="cm">жоқ</div>'}</div>`;
-  };
+  const col = st => { const l = tasks.filter(t => t.status === st);
+    return `<div class="col"><h2><span>${TS[st]}</span><b class="x num">${l.length}</b></h2>${l.map(card).join('') || '<div class="nil">жоқ</div>'}</div>`; };
   const done = tasks.filter(t => t.status === 'done').slice(0, 30);
   $('#board').innerHTML = `<div class="cols">${col('doing')}${col('blocked')}${col('paused')}</div>
-    <div class="donelist"><h3>✅ Жақында біткен</h3>${done.map(t => `<div><i>${shortTime(t.updated)}</i><b>${esc(t.title)}</b>
-      ${t.project ? ` · <span class="proj">${esc(t.project)}</span>` : ''}${t.summary ? ` — ${esc(t.summary)}` : ''}</div>`).join('') || '<div>жоқ</div>'}</div>`;
+    <div class="done"><h2>Жақында біткен</h2>${done.map(t => `<div><i class="num">${shortTime(t.updated)}</i><span><b>${esc(t.title)}</b>${t.project ? ` · <span class="pj">${esc(t.project)}</span>` : ''}${t.summary ? ` — ${esc(t.summary)}` : ''}</span></div>`).join('') || '<div class="nil">жоқ</div>'}</div>`;
 }
-
 function setMode(m) {
   mode = m;
-  document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x.dataset.m === m));
-  document.body.classList.toggle('work', m === 'work');
-  $('#board').hidden = m !== 'work';
+  document.querySelectorAll('.modes button').forEach(x => x.classList.toggle('on', x.dataset.m === m));
+  document.body.classList.toggle('work', m === 'work'); $('#board').hidden = m !== 'work';
   if (m === 'work') renderBoard();
 }
-document.querySelectorAll('.mode').forEach(x => x.onclick = () => setMode(x.dataset.m));
 $('#board').addEventListener('click', async ev => {
-  const b = ev.target.closest('button[data-act]'); if (!b) return;
-  const act = b.dataset.act;
+  const b = ev.target.closest('button[data-act]'); if (!b) return; const act = b.dataset.act;
   if (act === 'session') { setMode('sessions'); $('#q').value = ''; render(); select(b.dataset.s, true); return; }
-  if (act === 'resume') { const r = await post('/api/resume', { id: b.dataset.s }); toast(r.ok ? 'Терминалда ашылып жатыр...' : 'Ашылмады'); return; }
-  const r = await post('/api/task-status', { id: b.dataset.id, status: act });
-  if (r.ok) { toast(TS[act][0] + ' ' + TS[act][1]); loadTasks(); }
+  if (act === 'resume') { toast((await post('/api/resume', { id: b.dataset.s })).ok ? 'Терминалда ашылып жатыр…' : 'Ашылмады'); return; }
+  if ((await post('/api/task-status', { id: b.dataset.id, status: act })).ok) { toast(TS[act]); loadTasks(); }
 });
 
-async function resumeSel() {
-  if (!selected) return;
-  const r = await post('/api/resume', { id: selected });
-  toast(r.ok ? 'Терминалда ашылып жатыр...' : 'Ашылмады');
-}
-
-$('#list').addEventListener('click', ev => { const it = ev.target.closest('.item'); if (it) select(it.dataset.id); });
+/* ---------- events ---------- */
+document.querySelectorAll('.modes button').forEach(x => x.onclick = () => setMode(x.dataset.m));
+$('#list').addEventListener('click', ev => { const r = ev.target.closest('.row'); if (r) select(r.dataset.id); });
 $('#q').addEventListener('input', render);
 $('#proj').addEventListener('change', render);
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
-  t.classList.add('on'); filter = t.dataset.f; render();
-});
-$('#refresh').onclick = async () => { toast('Жаңартылып жатыр...'); await post('/api/refresh'); await load(); await loadTasks(); toast('Жаңартылды'); };
+$('#seg').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); filter = b.dataset.f; render(); });
+$('#refresh').onclick = async () => { toast('Жаңартылып жатыр…'); await post('/api/refresh'); await load(); await loadTasks(); toast('Жаңартылды'); };
 document.addEventListener('keydown', ev => {
   if (ev.key === '/' && document.activeElement !== $('#q')) { ev.preventDefault(); $('#q').focus(); return; }
-  if (document.activeElement === $('#q') && ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp' && ev.key !== 'Enter') return;
+  if (mode !== 'sessions') return;
+  if (document.activeElement === $('#q') && !['ArrowDown', 'ArrowUp', 'Enter'].includes(ev.key)) return;
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-    ev.preventDefault();
-    const i = shown.findIndex(s => s.id === selected);
-    const n = shown[Math.max(0, Math.min(shown.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))];
-    if (n) select(n.id, true);
-  } else if (ev.key === 'Enter' && selected) { resumeSel(); }
+    ev.preventDefault(); const i = shown.findIndex(s => s.id === selected);
+    const n = shown[Math.max(0, Math.min(shown.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))]; if (n) select(n.id, true);
+  } else if (ev.key === 'Enter' && selected) resumeSel();
 });
-// Терезеге оралғанда тізімді жаңарту (жаңа сессиялар үшін)
-let lastRefresh = Date.now();
-window.addEventListener('focus', async () => {
-  if (Date.now() - lastRefresh < 15000) return;
-  lastRefresh = Date.now(); await post('/api/refresh'); await load(); await loadTasks();
-});
-load(); loadTasks();
+let last = Date.now();
+addEventListener('focus', async () => { if (Date.now() - last < 15000) return; last = Date.now(); await post('/api/refresh'); await load(); await loadTasks(); });
 setInterval(loadTasks, 20000);
+load().then(loadTasks);
+}
 </script>
 </body>
 </html>
