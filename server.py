@@ -210,6 +210,30 @@ def open_folder(e):
 
 # ---------- HTTP ----------
 
+_monitor = None
+_monitor_lock = threading.Lock()
+
+
+def load_monitor():
+    """monitor.py-ды бірінші рет «Жүйе» ашылғанда ғана жүктейді (psutil керек)."""
+    global _monitor
+    with _monitor_lock:
+        return _load_monitor()
+
+
+def _load_monitor():
+    global _monitor
+    if _monitor is None:
+        try:
+            spec = importlib.util.spec_from_file_location("monitor", Path(__file__).resolve().parent / "monitor.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _monitor = mod
+        except ImportError:
+            return None
+    return _monitor
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -238,6 +262,13 @@ class Handler(BaseHTTPRequestHandler):
             for t in tasks:  # тапсырманың сессиялары тізімде бар ма
                 t["known_sessions"] = [x for x in t.get("sessions", []) if store.get(x)]
             return self._send(200, {"tasks": tasks})
+        if path == "/monitor":
+            return self._send(200, (STATIC / "monitor.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/stats":
+            mon = load_monitor()
+            if mon is None:
+                return self._send(503, {"error": "psutil орнатылмаған: pip install psutil"})
+            return self._send(200, mon.stats())
         if path == "/api/sessions":
             return self._send(200, {"sessions": store.summaries(), "loaded_at": store.loaded_at})
         m = re.match(r"^/api/session/([0-9a-f-]+)/conversation$", path)

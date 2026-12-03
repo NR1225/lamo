@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23050608%22/%3E%3Cpath d=%22M10 42h12l5-22 8 28 6-20h13%22 fill=%22none%22 stroke=%22%23ff2a3d%22 stroke-width=%225%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>Жүйе — Claude сессиялары</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&display=swap">
+<style>
+/* VOICE a system monitor for one Acer Nitro laptop, same visual world as Claude Sessions (Tron: Ares)
+   IDEA a Grid diagnostics console: big readings on top, live 5-minute traces below, then what eats the machine
+   PICTURE line traces (2px) with a shared hover crosshair; two-series charts use red/ice-blue (validated) + legend + end labels
+   COLOUR void black, neon red leads, ice blue second series, amber/red reserved for hot status (with icon + word)
+   TYPE Exo 2 800 uppercase for labels and numerals
+   LAYOUT tiles row, 2×2 traces, then memory/disks + top processes; one column on narrow windows */
+:root{color-scheme:dark;--bg:#050608;--ink:#eef1f6;--soft:#b9c0cc;--muted:#7b8494;--line:#1c2029;--panel:rgba(11,13,18,.86);
+--red:#ff2a3d;--blue:#3fa2f0;--amber:#e2b55c;--glow:0 0 6px rgba(255,42,61,.75),0 0 18px rgba(255,42,61,.35);--edge:rgba(255,42,61,.55)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:13.5px/1.45 "Exo 2","Segoe UI",system-ui,sans-serif}
+body::before{content:"";position:fixed;left:-20%;right:-20%;bottom:-10%;height:55%;z-index:-1;pointer-events:none;
+background-image:linear-gradient(rgba(255,42,61,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,42,61,.2) 1px,transparent 1px);background-size:56px 56px;
+transform:perspective(420px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 320px at 50% 108%,rgba(255,42,61,.16),transparent 70%)}
+.num{font-variant-numeric:tabular-nums}
+.x{font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+header{display:flex;align-items:center;gap:14px;padding:9px max(2vw,14px);flex-wrap:wrap;border-bottom:1px solid var(--edge);box-shadow:0 8px 24px -12px rgba(255,42,61,.45);background:linear-gradient(180deg,rgba(255,42,61,.07),transparent);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:-30%;bottom:-1px;width:30%;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:var(--glow);animation:scan 6s linear infinite}
+@keyframes scan{to{left:100%}}
+header h1{margin:0;font-size:18px;color:#fff;text-shadow:var(--glow)}
+header h1::before{content:"◆ ";color:var(--red)}
+.modes{display:flex;border:1px solid var(--edge);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 12px rgba(255,42,61,.12)}
+.modes a{padding:5px 12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:var(--soft);text-decoration:none}
+.modes a:hover{color:#fff}
+.modes a.on{background:rgba(255,42,61,.16);color:#fff;text-shadow:var(--glow);box-shadow:inset 0 -2px 0 var(--red)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.chips span{border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.chips b{color:var(--soft);font-weight:700}
+.grow{flex:1}
+.live{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:var(--glow);margin-right:6px;animation:pulse 2s infinite}
+.live.off i{background:var(--muted);box-shadow:none;animation:none}
+@keyframes pulse{50%{opacity:.35}}
+
+main{padding:12px max(2vw,14px) 30px;display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;position:relative}
+.panel h2{margin:0 0 6px;font-size:11px;color:var(--soft);display:flex;align-items:baseline;gap:10px}
+.panel h2 .grow{flex:1}
+.panel h2 small{font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:none;font-size:11px}
+
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.tile{padding:10px 12px 9px}
+.tile::before{content:"";position:absolute;top:-1px;left:-1px;width:12px;height:12px;border-top:2px solid var(--red);border-left:2px solid var(--red);filter:drop-shadow(0 0 4px var(--red))}
+.tile .l{font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.tile .v{font-size:28px;font-weight:800;color:#fff;line-height:1.1;text-shadow:0 0 14px rgba(238,241,246,.2)}
+.tile .v small{font-size:14px;color:var(--soft);margin-left:2px}
+.tile .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .bar{height:3px;background:var(--line);border-radius:2px;margin-top:6px;overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--red);box-shadow:var(--glow);transition:width .6s}
+.tile.warn .v{color:var(--amber)}
+.tile.hot .v{color:var(--red);text-shadow:var(--glow)}
+.flag{font-size:10.5px;font-weight:800;letter-spacing:.08em;margin-left:6px}
+.flag.warn{color:var(--amber)}.flag.hot{color:var(--red)}
+
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.chart{height:150px;position:relative}
+.chart svg{width:100%;height:100%;display:block;overflow:visible}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:10px}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .area{opacity:.12}
+.chart .cross{stroke:var(--soft);stroke-width:1;stroke-dasharray:3 3}
+.chart .dot{stroke:var(--bg);stroke-width:2}
+.chart .end{font-size:10.5px;font-weight:700}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--soft);font-weight:600;text-transform:none;letter-spacing:0}
+.legend i{display:inline-block;width:12px;height:2px;margin-right:5px;vertical-align:3px;border-radius:1px}
+.cores{display:flex;gap:2px;height:22px;align-items:flex-end;margin-top:6px}
+.cores div{flex:1;background:var(--line);border-radius:2px 2px 0 0;position:relative;height:100%}
+.cores div i{position:absolute;left:0;right:0;bottom:0;background:var(--red);border-radius:2px 2px 0 0;transition:height .6s}
+.tip{position:fixed;pointer-events:none;background:#0b0d12;color:#fff;border:1px solid var(--red);box-shadow:var(--glow);padding:5px 9px;border-radius:4px;font-size:11.5px;opacity:0;z-index:9;white-space:nowrap}
+.tip b{font-weight:700}
+
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.meter{margin:7px 0}
+.meter .r{display:flex;justify-content:space-between;font-size:12px}
+.meter .r span:last-child{color:var(--muted)}
+.meter .track{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:3px}
+.meter .track i{display:block;height:100%;background:var(--blue);transition:width .6s}
+.meter.hi .track i{background:var(--red);box-shadow:var(--glow)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{padding:3px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child{overflow:hidden;text-overflow:ellipsis;max-width:0;width:60%;color:var(--soft)}
+td.n{text-align:right;color:var(--ink)}
+td .mini{display:inline-block;height:3px;background:var(--red);vertical-align:middle;margin-right:6px;border-radius:2px;box-shadow:0 0 4px rgba(255,42,61,.6)}
+.note{color:var(--muted);font-size:11px;margin-top:6px}
+
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.charts,.bottom{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="x">Claude сессиялары</h1>
+  <nav class="modes" aria-label="Бөлімдер"><a href="/">Сессиялар</a><a href="/#work">Жұмыс</a><a class="on" href="/monitor" aria-current="page">Жүйе</a></nav>
+  <div class="chips" id="chips"></div>
+  <div class="grow"></div>
+  <div class="live" id="live"><i></i>тікелей · 2 с</div>
+</header>
+<main>
+  <section class="tiles" id="tiles"></section>
+  <section class="charts">
+    <div class="panel"><h2 class="x">CPU жүктемесі<span class="grow"></span><small id="cpu-sub"></small></h2><div class="chart" id="c-cpu"></div><div class="cores" id="cores"></div></div>
+    <div class="panel"><h2 class="x">GPU жүктемесі<span class="grow"></span><small id="gpu-sub"></small></h2><div class="chart" id="c-gpu"></div></div>
+    <div class="panel"><h2 class="x">Температура<span class="grow"></span><span class="legend"><span><i style="background:var(--red)"></i>CPU маңы (ACPI)</span><span><i style="background:var(--blue)"></i>GPU</span></span></h2><div class="chart" id="c-temp"></div></div>
+    <div class="panel"><h2 class="x">Желі<span class="grow"></span><span class="legend"><span><i style="background:var(--red)"></i>жүктеу ↓</span><span><i style="background:var(--blue)"></i>жіберу ↑</span></span></h2><div class="chart" id="c-net"></div></div>
+  </section>
+  <section class="bottom">
+    <div class="panel"><h2 class="x">Жады және дискілер</h2><div id="mem"></div></div>
+    <div class="panel"><h2 class="x">CPU-ды көп жейтіндер<span class="grow"></span><small id="nproc"></small></h2><table id="t-cpu"></table></div>
+    <div class="panel"><h2 class="x">Жадыны көп алатындар</h2><table id="t-mem"></table></div>
+  </section>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GB = b => (b / 2 ** 30).toFixed(1);
+const rate = b => b >= 2 ** 20 ? `${(b / 2 ** 20).toFixed(1)} МБ/с` : `${Math.round(b / 1024)} КБ/с`;
+const hm = t => { const d = new Date(t * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`; };
+const dur = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} сағ ${m} мин` : `${m} мин`; };
+const level = (v, warn, hot) => v == null ? '' : v >= hot ? 'hot' : v >= warn ? 'warn' : '';
+const flag = l => l === 'hot' ? '<span class="flag hot">▲ ЫСТЫҚ</span>' : l === 'warn' ? '<span class="flag warn">● ЖЫЛЫ</span>' : '';
+let data = null, hover = null;
+
+function tile(label, value, unit, sub, pct, lvl) {
+  return `<div class="panel tile ${lvl || ''}"><div class="l">${label}${flag(lvl)}</div>
+    <div class="v num">${value ?? '—'}${value != null && unit ? `<small>${unit}</small>` : ''}</div>
+    <div class="s">${sub || '&nbsp;'}</div>${pct != null ? `<div class="bar"><i style="width:${Math.min(100, pct)}%"></i></div>` : ''}</div>`;
+}
+
+/* line chart: series = [{key, color, label}], fmt formats a value */
+function chart(el, hist, series, { max, fmt, unitMax }) {
+  const W = el.clientWidth, H = el.clientHeight, L = 34, R = 46, T = 6, B = 16;
+  const n = hist.length; if (n < 2) { el.innerHTML = ''; return; }
+  let top = max;
+  if (top == null) { top = Math.max(1, ...hist.flatMap(p => series.map(s => p[s.key] ?? 0))) * 1.15; if (unitMax) top = Math.max(top, unitMax); }
+  const x = i => L + (i / (n - 1)) * (W - L - R), y = v => T + (1 - v / top) * (H - T - B);
+  const ticks = [0, top / 2, top];
+  let s = `<svg viewBox="0 0 ${W} ${H}"><g class="grid">${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/>`).join('')}</g>`;
+  s += ticks.map(t => `<text class="ax num" x="${L - 6}" y="${y(t) + 3}" text-anchor="end">${fmt(t, true)}</text>`).join('');
+  s += `<text class="ax" x="${L}" y="${H - 2}">−${(() => { const sec = hist[n - 1].t - hist[0].t; return sec < 90 ? Math.round(sec) + ' с' : Math.round(sec / 60) + ' мин'; })()}</text><text class="ax" x="${W - R}" y="${H - 2}" text-anchor="end">қазір</text>`;
+  for (const se of series) {
+    const pts = hist.map((p, i) => p[se.key] == null ? null : [x(i), y(p[se.key])]).filter(Boolean);
+    if (pts.length < 2) continue;
+    const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L');
+    if (series.length === 1) s += `<path class="area" fill="${se.color}" d="${d}L${pts[pts.length - 1][0]},${y(0)}L${pts[0][0]},${y(0)}Z"/>`;
+    s += `<path class="ln" stroke="${se.color}" d="${d}" style="filter:drop-shadow(0 0 4px ${se.color})"/>`;
+    const last = hist[n - 1][se.key];
+    if (last != null) s += `<text class="end num" x="${W - R + 6}" y="${y(last) + 4}" fill="${se.color}">${fmt(last)}</text>`;
+  }
+  if (hover != null && hover < n) {
+    const hx = x(hover);
+    s += `<line class="cross" x1="${hx}" x2="${hx}" y1="${T}" y2="${H - B}"/>`;
+    for (const se of series) { const v = hist[hover][se.key]; if (v != null) s += `<circle class="dot" cx="${hx}" cy="${y(v)}" r="4.5" fill="${se.color}"/>`; }
+  }
+  el.innerHTML = s + '</svg>';
+  el.dataset.l = L; el.dataset.r = R;
+}
+
+const CHARTS = [
+  ['#c-cpu', [{ key: 'cpu', color: 'var(--red)', label: 'CPU' }], { max: 100, fmt: v => `${Math.round(v)}%` }],
+  ['#c-gpu', [{ key: 'gpu', color: 'var(--red)', label: 'GPU' }], { max: 100, fmt: v => `${Math.round(v)}%` }],
+  ['#c-temp', [{ key: 'acpi', color: 'var(--red)', label: 'CPU маңы' }, { key: 'gtemp', color: 'var(--blue)', label: 'GPU' }], { fmt: v => `${Math.round(v)}°`, unitMax: 60 }],
+  ['#c-net', [{ key: 'down', color: 'var(--red)', label: '↓' }, { key: 'up', color: 'var(--blue)', label: '↑' }], { fmt: (v, ax) => ax ? (v >= 2 ** 20 ? `${(v / 2 ** 20).toFixed(1)}M` : `${Math.round(v / 1024)}K`) : rate(v), unitMax: 50 * 1024 }],
+];
+function drawCharts() { if (data) for (const [sel, se, o] of CHARTS) chart($(sel), data.history, se, o); }
+
+function render() {
+  const { now: d, static: st, history } = data; if (!d || !d.ram) return;
+  const g = d.gpu || {}, b = d.battery;
+  $('#chips').innerHTML = [
+    ['хост', st.host], ['ядро', `${st.cores}/${st.threads}`], ['қосулы', dur(Date.now() / 1000 - st.boot)], ['қуат жоспары', d.plan || '—'], ['процесс', d.nproc]
+  ].map(([k, v]) => `<span>${k} <b>${esc(v)}</b></span>`).join('');
+  const lc = level(d.acpi, 75, 90), lg = level(g.temp, 75, 87);
+  $('#tiles').innerHTML =
+    tile('CPU', Math.round(d.cpu), '%', d.freq ? `${(d.freq / 1000).toFixed(2)} ГГц` : '', d.cpu) +
+    tile('GPU', g.util != null ? Math.round(g.util) : null, '%', g.name ? `${esc(g.name.replace('NVIDIA GeForce ', ''))} · ${g.pstate || ''}` : 'nvidia-smi жоқ', g.util) +
+    tile('CPU маңы темп.', d.acpi != null ? Math.round(d.acpi) : null, '°C', 'ACPI жылу аймағы', null, lc) +
+    tile('GPU темп.', g.temp != null ? Math.round(g.temp) : null, '°C', g.power != null ? `${g.power.toFixed(1)} Вт · ${g.clock ?? '—'} МГц` : '', null, lg) +
+    tile('Жады', Math.round(d.ram.pct), '%', `${GB(d.ram.used)} / ${GB(d.ram.total)} ГБ`, d.ram.pct, level(d.ram.pct, 85, 95)) +
+    tile('Батарея', b ? b.pct : null, '%', b ? (b.plugged ? '⚡ зарядтауда' : b.secs ? `${dur(b.secs)} қалды` : 'батареядан') : 'жоқ', b ? b.pct : null, b && !b.plugged && b.pct <= 15 ? 'hot' : '');
+  $('#cpu-sub').textContent = `${st.threads} ағын`;
+  $('#gpu-sub').textContent = g.mem_total ? `VRAM ${Math.round(g.mem_used)} / ${Math.round(g.mem_total)} МБ` : '';
+  $('#cores').innerHTML = d.per.map((v, i) => `<div title="${i + 1}-ағын: ${v}%"><i style="height:${v}%"></i></div>`).join('');
+  const meter = (name, used, total, pct, hi) => `<div class="meter ${pct >= hi ? 'hi' : ''}"><div class="r"><span>${name}</span><span class="num">${GB(used)} / ${GB(total)} ГБ · ${Math.round(pct)}%</span></div><div class="track"><i style="width:${pct}%"></i></div></div>`;
+  $('#mem').innerHTML = meter('Жедел жады (RAM)', d.ram.used, d.ram.total, d.ram.pct, 85) + meter('Своп файлы', d.swap.used, d.swap.total, d.swap.pct, 85) +
+    d.disks.map(x => meter(`Диск ${esc(x.mount)}`, x.used, x.total, x.pct, 90)).join('') +
+    (d.disk_io ? `<div class="note num">Диск: оқу ${rate(d.disk_io.read)} · жазу ${rate(d.disk_io.write)}</div>` : '');
+  $('#nproc').textContent = `${d.nproc} процесс`;
+  const mx = Math.max(1, ...d.top_cpu.map(p => p.cpu));
+  $('#t-cpu').innerHTML = d.top_cpu.map(p => `<tr><td title="PID ${p.pid}">${esc(p.name)}</td><td class="n num"><span class="mini" style="width:${(p.cpu / mx) * 50}px"></span>${p.cpu.toFixed(1)}%</td></tr>`).join('');
+  const mm = Math.max(1, ...d.top_mem.map(p => p.mem));
+  $('#t-mem').innerHTML = d.top_mem.map(p => `<tr><td title="PID ${p.pid}">${esc(p.name)}</td><td class="n num"><span class="mini" style="width:${(p.mem / mm) * 50}px;background:var(--blue);box-shadow:none"></span>${p.mem >= 2 ** 30 ? GB(p.mem) + ' ГБ' : Math.round(p.mem / 2 ** 20) + ' МБ'}</td></tr>`).join('');
+  drawCharts();
+}
+
+/* shared hover crosshair across all four traces */
+const tip = $('#tip');
+document.querySelectorAll('.chart').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    if (!data || data.history.length < 2) return;
+    const r = el.getBoundingClientRect(), L = +el.dataset.l || 34, R = +el.dataset.r || 46, n = data.history.length;
+    hover = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - L) / (r.width - L - R) * (n - 1))));
+    const p = data.history[hover], spec = CHARTS.find(c => $(c[0]) === el);
+    tip.innerHTML = `<b class="num">${hm(p.t)}</b> · ` + spec[1].map(s => `${s.label} <b class="num">${p[s.key] == null ? '—' : spec[2].fmt(p[s.key])}</b>`).join(' · ');
+    tip.style.opacity = 1; tip.style.left = Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 34) + 'px';
+    drawCharts();
+  });
+  el.addEventListener('mouseleave', () => { hover = null; tip.style.opacity = 0; drawCharts(); });
+});
+
+async function poll() {
+  try {
+    data = await fetch('/api/stats').then(r => r.json());
+    $('#live').classList.remove('off'); render();
+  } catch { $('#live').classList.add('off'); }
+}
+addEventListener('resize', drawCharts);
+poll(); setInterval(poll, 2000);
+}
+</script>
+</body>
+</html>

@@ -12,7 +12,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PORT = 7777
-URL = f"http://127.0.0.1:{PORT}/"
+# `app.pyw monitor` — бірден «Жүйе» бөлімін ашады (бұрынғы Nitro Monitor ярлыгы)
+URL = f"http://127.0.0.1:{PORT}/" + ("monitor" if "monitor" in sys.argv[1:] else "")
 SIZE = "1400,880"
 
 
