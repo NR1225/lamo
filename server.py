@@ -1,0 +1,226 @@
+"""Claude Sessions — Claude Code сессияларын көру, іздеу және жалғастыру қосымшасы.
+
+Тек осы компьютерде (127.0.0.1) жұмыс істейді. Тәуелділік жоқ, тек Python stdlib.
+Деректер: ~/.claude/projects/*/*.jsonl (транскрипттер) + ~/.claude/session-memory/index.json.
+Транскрипттерді оқу үшін ~/.claude/hooks/session_memory.py ішіндегі parse_transcript қолданылады.
+
+Іске қосу:  python server.py            (браузер өзі ашылады)
+            python server.py --no-browser
+"""
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote
+
+PORT = 7777
+HOME = Path.home()
+CLAUDE = HOME / ".claude"
+PROJECTS_DIR = CLAUDE / "projects"
+STORE = CLAUDE / "session-memory"
+INDEX = STORE / "index.json"
+CACHE = STORE / "app-cache.json"
+STATIC = Path(__file__).resolve().parent / "static"
+SESSION_ID_RE = re.compile(r"^[0-9a-f-]{8,64}$")
+
+# session_memory.py-ды жүктеу (hook-пен бір парсер)
+_spec = importlib.util.spec_from_file_location("session_memory", CLAUDE / "hooks" / "session_memory.py")
+sm = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sm)
+
+
+# ---------- деректер ----------
+
+class Store:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.sessions = {}   # id -> entry
+        self.loaded_at = 0
+
+    def _load_json(self, path):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def refresh(self):
+        """Жаңа немесе өзгерген транскрипттерді ғана қайта оқиды (mtime бойынша кэш)."""
+        with self.lock:
+            cache = self._load_json(CACHE)
+            index = self._load_json(INDEX)
+            seen = {}
+            for f in PROJECTS_DIR.glob("*/*.jsonl"):
+                sid = f.stem
+                try:
+                    mtime = f.stat().st_mtime
+                except OSError:
+                    continue
+                old = cache.get(sid)
+                if old and old.get("mtime") == mtime:
+                    seen[sid] = old
+                    continue
+                try:
+                    info = sm.parse_transcript(f)
+                except Exception:
+                    continue
+                if not info["prompts"]:
+                    continue
+                proj = sm.detect_project(info)
+                info.pop("touched", None)
+                info.update(session_id=sid, transcript=str(f), mtime=mtime,
+                            project=proj[0] if proj else None)
+                seen[sid] = info
+            # Obsidian жазбасы бар болса (hook сақтаған), сілтемесін қосамыз
+            for sid, e in seen.items():
+                note = (index.get(sid) or {}).get("note")
+                e["note"] = note if note and Path(note).exists() else None
+            self.sessions = seen
+            self.loaded_at = time.time()
+            STORE.mkdir(parents=True, exist_ok=True)
+            tmp = CACHE.with_suffix(".tmp")
+            tmp.write_text(json.dumps(seen, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(CACHE)
+
+    def summaries(self):
+        out = []
+        for e in self.sessions.values():
+            first = re.sub(r"<[^>]+>", " ", e["prompts"][0]["text"]).strip() if e["prompts"] else ""
+            out.append({
+                "id": e["session_id"],
+                "title": e.get("title") or sm.clip(first, 70),
+                "project": e.get("project"),
+                "cwd": e.get("cwd"),
+                "start": e.get("start"),
+                "end": e.get("end"),
+                "finished": e.get("finished"),
+                "turns": e.get("turns", 0),
+                "files": len(e.get("files") or []),
+                "preview": sm.clip(first, 160),
+                "search": " ".join([e.get("title") or "", e.get("project") or "", e.get("cwd") or ""]
+                                   + [p["text"] for p in e["prompts"]]).lower()[:20000],
+            })
+        out.sort(key=lambda s: s["end"] or "", reverse=True)
+        return out
+
+    def get(self, sid):
+        return self.sessions.get(sid)
+
+
+store = Store()
+
+
+# ---------- әрекеттер ----------
+
+def resume(e):
+    cwd = e.get("cwd") or str(HOME)
+    if not Path(cwd).is_dir():
+        cwd = str(HOME)
+    title = (e.get("title") or "Claude")[:40]
+    # Windows Terminal-дың жаңа қойындысы, сол папкада, claude --resume <id>
+    subprocess.Popen(["wt.exe", "-w", "0", "nt", "-d", cwd, "--title", title,
+                      "cmd", "/k", "claude", "--resume", e["session_id"]],
+                     creationflags=subprocess.CREATE_NO_WINDOW)
+
+
+def open_note(e):
+    note = e.get("note")
+    if note and Path(note).exists():
+        os.startfile("obsidian://open?path=" + quote(note.replace("\\", "/"), safe="/:"))
+        return True
+    return False
+
+
+def open_folder(e):
+    cwd = e.get("cwd")
+    if cwd and Path(cwd).is_dir():
+        os.startfile(cwd)
+        return True
+    return False
+
+
+# ---------- HTTP ----------
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def _host_ok(self):
+        return self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+
+    def _send(self, code, body, ctype="application/json; charset=utf-8"):
+        data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if not self._host_ok():
+            return self._send(403, {"error": "host"})
+        path = self.path.split("?")[0]
+        if path == "/":
+            return self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/sessions":
+            return self._send(200, {"sessions": store.summaries(), "loaded_at": store.loaded_at})
+        m = re.match(r"^/api/session/([0-9a-f-]+)$", path)
+        if m:
+            e = store.get(m.group(1))
+            return self._send(200, e) if e else self._send(404, {"error": "not found"})
+        self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        # Бөтен сайттардан қорғаныс: тек өз хостымыз + арнайы заголовок (браузер оны preflight-сыз жібермейді)
+        if not self._host_ok() or self.headers.get("X-Claude-Sessions") != "1":
+            return self._send(403, {"error": "forbidden"})
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        except Exception:
+            body = {}
+        path = self.path
+        if path == "/api/refresh":
+            store.refresh()
+            return self._send(200, {"ok": True, "count": len(store.sessions)})
+        sid = str(body.get("id", ""))
+        e = store.get(sid) if SESSION_ID_RE.match(sid) else None
+        if not e:
+            return self._send(404, {"error": "session not found"})
+        if path == "/api/resume":
+            resume(e)
+            return self._send(200, {"ok": True})
+        if path == "/api/open-note":
+            return self._send(200, {"ok": open_note(e)})
+        if path == "/api/open-folder":
+            return self._send(200, {"ok": open_folder(e)})
+        self._send(404, {"error": "not found"})
+
+
+def main():
+    print("Сессиялар оқылып жатыр...")
+    t = time.time()
+    store.refresh()
+    print(f"{len(store.sessions)} сессия, {time.time() - t:.1f} с")
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:
+        print(f"Порт {PORT} бос емес — қосымша бұрын іске қосылған болуы мүмкін.")
+        if "--no-browser" not in sys.argv:
+            webbrowser.open(f"http://127.0.0.1:{PORT}/")
+        return
+    url = f"http://127.0.0.1:{PORT}/"
+    print("Ашық:", url)
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(url)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
