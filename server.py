@@ -234,6 +234,38 @@ def _load_monitor():
     return _monitor
 
 
+_tokens = None
+
+
+def load_tokens():
+    """tokens.py — «Токендер» бөлімі (тек stdlib)."""
+    global _tokens
+    with _monitor_lock:
+        if _tokens is None:
+            spec = importlib.util.spec_from_file_location("tokens", Path(__file__).resolve().parent / "tokens.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _tokens = mod
+    return _tokens
+
+
+def warm_tokens():
+    """Алғашқы толық есеп ~10 с алады — фонда алдын ала жасап қоямыз."""
+    threading.Thread(target=lambda: load_tokens().report(), daemon=True).start()
+
+
+class Server(ThreadingHTTPServer):
+    # Windows-та SO_REUSEADDR бір портқа бірнеше серверді қатар отырғызады — ескісі жауап бере береді.
+    # Оның орнына портты жалғыз иелену: екінші дана бірден қате алып, барына қосылады.
+    allow_reuse_address = False
+
+    def server_bind(self):
+        import socket as _s
+        if hasattr(_s, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(_s.SOL_SOCKET, _s.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -262,6 +294,11 @@ class Handler(BaseHTTPRequestHandler):
             for t in tasks:  # тапсырманың сессиялары тізімде бар ма
                 t["known_sessions"] = [x for x in t.get("sessions", []) if store.get(x)]
             return self._send(200, {"tasks": tasks})
+        if path == "/tokens":
+            return self._send(200, (STATIC / "tokens.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/tokens":
+            titles = {x["id"]: x["title"] for x in store.summaries()}
+            return self._send(200, load_tokens().report(titles=titles))
         if path == "/monitor":
             return self._send(200, (STATIC / "monitor.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/stats":
@@ -326,9 +363,10 @@ def main():
     print("Сессиялар оқылып жатыр...")
     t = time.time()
     store.refresh()
+    warm_tokens()
     print(f"{len(store.sessions)} сессия, {time.time() - t:.1f} с")
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+        srv = Server(("127.0.0.1", PORT), Handler)
     except OSError:
         print(f"Порт {PORT} бос емес — қосымша бұрын іске қосылған болуы мүмкін.")
         if "--no-browser" not in sys.argv:

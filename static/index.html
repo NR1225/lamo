@@ -168,6 +168,20 @@ body.work main{display:none}
 
 header{flex-wrap:nowrap}header h1{flex-shrink:0}@media(max-width:480px){header h1{font-size:0!important}header h1::before{font-size:18px}}.modes{flex-shrink:0}header h1{white-space:nowrap}
 body.ov-off .over{display:none}
+.lead{margin:0;padding:8px max(2vw,14px);border-bottom:1px solid var(--line);font-size:13px;color:var(--soft);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.lead b{color:#fff}.lead .cut{color:var(--red)}.lead a{color:var(--ink);cursor:pointer;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
+.lead a:hover{color:#fff}.lead .go{color:var(--red);font-weight:700;text-decoration:none}
+body.work .lead{display:none}
+.sum-card{display:grid;gap:10px;margin-top:10px}
+.sum-card .q{border-left:3px solid var(--line);padding:4px 0 4px 10px}
+.sum-card .q .w{font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin-bottom:2px}
+.sum-card .q .x2{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.reply.clip{max-height:9.5em;overflow:hidden;position:relative;cursor:pointer}
+.reply.clip::after{content:"толығын ашу ▾";position:absolute;left:0;right:0;bottom:0;padding:18px 12px 4px;text-align:right;font-size:11px;color:var(--red);background:linear-gradient(transparent,#0b0d12 60%)}
+details.fold{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+details.fold>summary{cursor:pointer;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+details.fold>summary:hover{color:#fff}
+details.fold>summary b{color:var(--soft)}
 #ovt[aria-pressed=false]{transform:none;color:var(--muted)}
 @media(max-width:1100px){main{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}}
 @media(max-width:900px){.over{grid-template-columns:minmax(0,1fr);gap:8px}.bars{height:34px}.cols{grid-template-columns:minmax(0,1fr)}}
@@ -194,11 +208,13 @@ body.ov-off .over{display:none}
     <button class="on" data-m="sessions">Сессиялар</button>
     <button data-m="work">Жұмыс<b id="wcount"></b></button>
     <a href="/monitor">Жүйе</a>
+    <a href="/tokens">Токендер</a>
   </div>
   <div class="grow"></div>
   <button class="ghost" id="ovt" title="Шолуды жасыру/көрсету (O)" aria-pressed="true">▾<span class="lbl"> Шолу</span></button>
   <button class="ghost" id="refresh" title="Жаңарту (F5)">⟳<span class="lbl"> Жаңарту</span></button>
 </header>
+<p class="lead" id="lead"></p>
 <section class="over">
   <div class="figs" id="figs"></div>
   <div class="strip">
@@ -238,7 +254,7 @@ const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 let all = [], shown = [], tasks = [], filter = 'all', selected = null, mode = 'sessions';
-let view = localStorage.getItem('view') || 'sum';
+let view = localStorage.getItem('view2') || 'sum';
 const convCache = {};
 
 function dayLabel(d) {
@@ -264,6 +280,12 @@ function overview() {
   const todayN = all.filter(s => s.end && dkey(new Date(s.end)) === today).length;
   const cut = all.filter(s => !s.finished).length;
   const open = tasks.filter(t => t.status !== 'done').length;
+  const todayList = all.filter(s => s.end && dkey(new Date(s.end)) === today);
+  const lastCut = todayList.find(s => !s.finished) || all.find(s => !s.finished);
+  const doing = tasks.filter(t => t.status === 'doing' || t.status === 'blocked');
+  $('#lead').innerHTML = `<span>Бүгін <b>${todayN}</b> сессия</span>` +
+    (lastCut ? `<span>· <span class="cut">⚠ үзілген:</span> <a data-open="${lastCut.id}">${esc(lastCut.title)}</a> <a class="go" data-resume="${lastCut.id}">▶ жалғастыру</a></span>` : '<span>· үзілген жоқ</span>') +
+    (doing.length ? `<span>· <a data-mode="work"><b>${doing.length}</b> ашық тапсырма</a> — ${esc(doing[0].title)}</span>` : '');
   $('#figs').innerHTML = [[todayN, 'бүгін'], [open, 'ашық тапсырма', open > 0], [cut, 'үзілген', cut > 0], [all.length, 'барлығы']]
     .map(([n, l, a]) => `<div class="fig ${a ? 'alert' : ''}"><b class="x num">${n}</b><span>${l}</span></div>`).join('');
   const days = [];
@@ -335,6 +357,8 @@ async function select(id, scroll) {
   const e = await fetch('/api/session/' + id).then(r => r.ok ? r.json() : null);
   if (!e || selected !== id) return;
   const prompts = e.prompts || [], LIMIT = 30;
+  const isCont = t => /^This session is being continued|^<(system|command|local)-/.test(t || '');
+  const goal = prompts.find(p => !isCont(p.text)), lastP = [...prompts].reverse().find(p => !isCont(p.text));
   const ph = list => list.map(p => `<div class="pr"><div class="t num">${p.time ? hm(new Date(p.time)) : ''}</div><div class="x2">${esc(p.text)}</div></div>`).join('');
   const end = new Date(e.end || e.start);
   $('#detail').innerHTML = `
@@ -354,11 +378,15 @@ async function select(id, scroll) {
     </div>
     <div class="tabs"><button data-v="sum" class="${view === 'sum' ? 'on' : ''}">Қысқаша</button><button data-v="conv" class="${view === 'conv' ? 'on' : ''}">Толық әңгіме</button></div>
     <div id="v-sum" ${view === 'sum' ? '' : 'hidden'}>
-      <h3>Сұраулар <span>${prompts.length}</span></h3>
-      ${prompts.length > LIMIT ? `<button class="more" id="more">↑ Алдыңғы ${prompts.length - LIMIT} сұрау</button>` : ''}
-      <div id="prompts">${ph(prompts.slice(-LIMIT))}</div>
-      ${e.files?.length ? `<h3>Өзгерген файлдар <span>${e.files.length}</span></h3><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div>` : ''}
-      <h3>Claude-тың соңғы жауабы</h3><div class="reply">${esc(e.last_reply || '—')}</div>
+      <div class="sum-card">
+        ${goal ? `<div class="q"><div class="w">Неден басталды${prompts.some(p => isCont(p.text)) ? ' · үзілгеннен кейін жалғасқан' : ''}</div><div class="x2">${esc(goal.text)}</div></div>` : ''}
+        ${lastP && lastP !== goal ? `<div class="q" style="border-color:var(--red)"><div class="w">Соңғы сұрау · ${lastP.time ? hm(new Date(lastP.time)) : ''}</div><div class="x2">${esc(lastP.text)}</div></div>` : ''}
+      </div>
+      <h3>Нәтиже — Claude-тың соңғы жауабы</h3><div class="reply clip" id="reply">${esc(e.last_reply || '—')}</div>
+      <details class="fold"><summary>Барлық сұраулар <b>${prompts.length}</b></summary>
+        ${prompts.length > LIMIT ? `<button class="more" id="more">↑ Алдыңғы ${prompts.length - LIMIT} сұрау</button>` : ''}
+        <div id="prompts">${ph(prompts.slice(-LIMIT))}</div></details>
+      ${e.files?.length ? `<details class="fold"><summary>Өзгерген файлдар <b>${e.files.length}</b></summary><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div></details>` : ''}
     </div>
     <div id="v-conv" ${view === 'conv' ? '' : 'hidden'}><div class="empty" style="height:120px">Жүктелуде…</div></div>`;
   $('#back').onclick = () => document.body.classList.remove('has-sel');
@@ -367,13 +395,14 @@ async function select(id, scroll) {
   $('#a-folder').onclick = async () => toast((await post('/api/open-folder', { id })).ok ? 'Папка ашылды' : 'Папка жоқ');
   $('#a-copy').onclick = () => navigator.clipboard.writeText(id).then(() => toast('ID көшірілді'));
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.v, id));
+  const rp = $('#reply'); if (rp) { if (rp.scrollHeight <= rp.clientHeight + 4) rp.classList.remove('clip'); rp.onclick = () => rp.classList.remove('clip'); }
   const more = $('#more'); if (more) more.onclick = () => { $('#prompts').innerHTML = ph(prompts); more.remove(); };
   if (view === 'conv') loadConversation(id);
   $('#detail').scrollTop = 0;
 }
 
 function setView(v, id) {
-  view = v; localStorage.setItem('view', v);
+  view = v; localStorage.setItem('view2', v);
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
   $('#v-sum').hidden = v !== 'sum'; $('#v-conv').hidden = v !== 'conv';
   if (v === 'conv') loadConversation(id);
@@ -415,12 +444,13 @@ async function loadTasks() {
   if (mode === 'work') renderBoard();
 }
 function card(t) {
-  const sess = (t.known_sessions || []).slice(-1)[0], steps = (t.steps || []).slice(-4);
+  const sess = (t.known_sessions || []).slice(-1)[0], steps = (t.steps || []).slice(-1), older = (t.steps || []).slice(-6, -1).reverse();
   return `<div class="card ${t.status}">
     <div class="ct">${esc(t.title)}</div>
     <div class="cm">${t.project ? `<span class="pj">${esc(t.project)}</span>` : ''}<span class="num">${shortTime(t.updated)}</span><span>#${esc(t.id)}</span></div>
     ${t.blocker ? `<div class="bk">⛔ ${esc(t.blocker)}</div>` : ''}
     ${steps.length ? `<div class="sp">${steps.map(x => `<div><i class="num">${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div>` : ''}
+    ${older.length ? `<details class="fold" style="margin-top:4px;padding-top:4px"><summary>Алдыңғы қадамдар <b>${older.length}</b></summary><div class="sp">${older.map(x => `<div><i class="num">${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div></details>` : ''}
     ${(t.next || []).length ? `<div class="nx">${t.next.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
     <div class="cb">
       ${sess ? `<button data-act="session" data-s="${sess}">Сессия</button><button data-act="resume" data-s="${sess}">▶ Жалғастыру</button>` : ''}
@@ -432,9 +462,10 @@ function card(t) {
 function renderBoard() {
   const col = st => { const l = tasks.filter(t => t.status === st);
     return `<div class="col"><h2><span>${TS[st]}</span><b class="x num">${l.length}</b></h2>${l.map(card).join('') || '<div class="nil">жоқ</div>'}</div>`; };
-  const done = tasks.filter(t => t.status === 'done').slice(0, 30);
+  const doneAll = tasks.filter(t => t.status === 'done'), done = doneAll.slice(0, 6), doneMore = doneAll.slice(6, 40);
+  const drow = t => `<div><i class="num">${shortTime(t.updated)}</i><span><b>${esc(t.title)}</b>${t.project ? ` · <span class="pj">${esc(t.project)}</span>` : ''}${t.summary ? ` — ${esc(t.summary)}` : ''}</span></div>`;
   $('#board').innerHTML = `<div class="cols">${col('doing')}${col('blocked')}${col('paused')}</div>
-    <div class="done"><h2>Жақында біткен</h2>${done.map(t => `<div><i class="num">${shortTime(t.updated)}</i><span><b>${esc(t.title)}</b>${t.project ? ` · <span class="pj">${esc(t.project)}</span>` : ''}${t.summary ? ` — ${esc(t.summary)}` : ''}</span></div>`).join('') || '<div class="nil">жоқ</div>'}</div>`;
+    <div class="done"><h2>Жақында біткен</h2>${done.map(drow).join('') || '<div class="nil">жоқ</div>'}${doneMore.length ? `<details class="fold"><summary>Тағы <b>${doneMore.length}</b></summary>${doneMore.map(drow).join('')}</details>` : ''}</div>`;
 }
 function setMode(m) {
   mode = m;
@@ -454,12 +485,18 @@ document.querySelectorAll('.modes button').forEach(x => x.onclick = () => setMod
 if (location.hash === '#work') setMode('work');
 $('#list').addEventListener('click', ev => { const r = ev.target.closest('.row'); if (r) select(r.dataset.id); });
 $('#q').addEventListener('input', render);
+$('#lead').addEventListener('click', async ev => {
+  const a = ev.target.closest('a'); if (!a) return;
+  if (a.dataset.mode) setMode(a.dataset.mode);
+  else if (a.dataset.open) { setMode('sessions'); $('#q').value = ''; filter = 'all'; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); render(); select(a.dataset.open, true); }
+  else if (a.dataset.resume) toast((await post('/api/resume', { id: a.dataset.resume })).ok ? 'Терминалда ашылып жатыр…' : 'Ашылмады');
+});
 $('#proj').addEventListener('change', render);
 $('#seg').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
   document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); filter = b.dataset.f; render(); });
 $('#refresh').onclick = async () => { toast('Жаңартылып жатыр…'); await post('/api/refresh'); await load(); await loadTasks(); toast('Жаңартылды'); };
-const setOv = on => { document.body.classList.toggle('ov-off', !on); $('#ovt').setAttribute('aria-pressed', on); $('#ovt').firstChild.textContent = on ? '▾' : '▸'; localStorage.setItem('ov', on ? '1' : '0'); };
-setOv(localStorage.getItem('ov') !== '0');
+const setOv = on => { document.body.classList.toggle('ov-off', !on); $('#ovt').setAttribute('aria-pressed', on); $('#ovt').firstChild.textContent = on ? '▾' : '▸'; localStorage.setItem('ov2', on ? '1' : '0'); };
+setOv(localStorage.getItem('ov2') === '1');
 $('#ovt').onclick = () => setOv(document.body.classList.contains('ov-off'));
 document.addEventListener('keydown', ev => {
   const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
@@ -472,6 +509,7 @@ document.addEventListener('keydown', ev => {
   if (!typing && ev.key === '1') { setMode('sessions'); return; }
   if (!typing && ev.key === '2') { setMode('work'); return; }
   if (!typing && ev.key === '3') { location.href = '/monitor'; return; }
+  if (!typing && ev.key === '4') { location.href = '/tokens'; return; }
   if (mode !== 'sessions') return;
   if (document.activeElement === $('#q') && !['ArrowDown', 'ArrowUp', 'Enter'].includes(ev.key)) return;
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {

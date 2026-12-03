@@ -18,7 +18,8 @@ import webview
 import server
 
 STATE = server.STORE / "window.json"
-URL = f"http://127.0.0.1:{server.PORT}/" + ("monitor" if "monitor" in sys.argv[1:] else "")
+PAGE = next((a for a in sys.argv[1:] if a in ("monitor", "tokens")), "")
+URL = f"http://127.0.0.1:{server.PORT}/" + PAGE
 
 
 def port_open():
@@ -30,7 +31,7 @@ def port_open():
 def start_server():
     if port_open():
         return  # бұрыннан қосылған сервер бар
-    srv = server.ThreadingHTTPServer(("127.0.0.1", server.PORT), server.Handler)
+    srv = server.Server(("127.0.0.1", server.PORT), server.Handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 
@@ -53,6 +54,7 @@ def save_geom(win):
 
 def main():
     server.store.refresh()
+    server.warm_tokens()
     start_server()
     g = load_geom()
     win = webview.create_window(

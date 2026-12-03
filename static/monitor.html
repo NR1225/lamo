@@ -45,6 +45,9 @@ header h1::before{content:"◆ ";color:var(--red)}
 @keyframes pulse{50%{opacity:.35}}
 
 main{padding:12px max(2vw,14px) 30px;display:grid;gap:12px}
+.lead{margin:0;font-size:13.5px;color:var(--soft)}.lead b{color:#fff}.lead .hot{color:var(--red)}.lead .warn{color:var(--amber)}.lead .okk{color:var(--blue)}
+details.fold>summary{cursor:pointer;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:2px 0}
+details.fold>summary:hover{color:#fff}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;position:relative}
 .panel h2{margin:0 0 6px;font-size:11px;color:var(--soft);display:flex;align-items:baseline;gap:10px}
 .panel h2 .grow{flex:1}
@@ -107,19 +110,24 @@ header{flex-wrap:nowrap}header h1{flex-shrink:0}@media(max-width:480px){header h
 <body>
 <header>
   <h1 class="x">Claude<span class="full"> сессиялары</span></h1>
-  <nav class="modes" aria-label="Бөлімдер"><a href="/">Сессиялар</a><a href="/#work">Жұмыс</a><a class="on" href="/monitor" aria-current="page">Жүйе</a></nav>
+  <nav class="modes" aria-label="Бөлімдер"><a href="/">Сессиялар</a><a href="/#work">Жұмыс</a><a class="on" href="/monitor" aria-current="page">Жүйе</a><a href="/tokens">Токендер</a></nav>
   <div class="chips" id="chips"></div>
   <div class="grow"></div>
   <div class="live" id="live"><i></i>тікелей · 2 с</div>
 </header>
 <main>
+  <p class="lead" id="lead">Өлшеніп жатыр… алғашқы өлшеу 5 секундтай алады.</p>
   <section class="tiles" id="tiles"></section>
   <section class="charts">
     <div class="panel"><h2 class="x">CPU жүктемесі<span class="grow"></span><small id="cpu-sub"></small></h2><div class="chart" id="c-cpu"></div><div class="cores" id="cores"></div></div>
-    <div class="panel"><h2 class="x">GPU жүктемесі<span class="grow"></span><small id="gpu-sub"></small></h2><div class="chart" id="c-gpu"></div></div>
     <div class="panel"><h2 class="x">Температура<span class="grow"></span><span class="legend"><span><i style="background:var(--red)"></i>CPU маңы (ACPI)</span><span><i style="background:var(--blue)"></i>GPU</span></span></h2><div class="chart" id="c-temp"></div></div>
+  </section>
+  <details class="fold" id="morecharts"><summary>GPU және желі графиктері</summary>
+  <section class="charts" style="margin-top:10px">
+    <div class="panel"><h2 class="x">GPU жүктемесі<span class="grow"></span><small id="gpu-sub"></small></h2><div class="chart" id="c-gpu"></div></div>
     <div class="panel"><h2 class="x">Желі<span class="grow"></span><span class="legend"><span><i style="background:var(--red)"></i>жүктеу ↓</span><span><i style="background:var(--blue)"></i>жіберу ↑</span></span></h2><div class="chart" id="c-net"></div></div>
   </section>
+  </details>
   <section class="bottom">
     <div class="panel"><h2 class="x">Жады және дискілер</h2><div id="mem"></div></div>
     <div class="panel"><h2 class="x">CPU-ды көп жейтіндер<span class="grow"></span><small id="nproc"></small></h2><table id="t-cpu"></table></div>
@@ -196,6 +204,14 @@ function render() {
     tile('GPU темп.', g.temp != null ? Math.round(g.temp) : null, '°C', g.power != null ? `${g.power.toFixed(1)} Вт · ${g.clock ?? '—'} МГц` : '', null, lg) +
     tile('Жады', Math.round(d.ram.pct), '%', `${GB(d.ram.used)} / ${GB(d.ram.total)} ГБ`, d.ram.pct, level(d.ram.pct, 85, 95)) +
     tile('Батарея', b ? b.pct : null, '%', b ? (b.plugged ? '⚡ зарядтауда' : b.secs ? `${dur(b.secs)} қалды` : 'батареядан') : 'жоқ', b ? b.pct : null, b && !b.plugged && b.pct <= 15 ? 'hot' : '');
+  const top = d.top_cpu[0], issues = [];
+  const tl = (l, n, v) => l ? `${n} ${Math.round(v)}°` : '';
+  if (lc === 'hot' || lg === 'hot') issues.push(`<span class="hot">▲ ыстық: ${[tl(lc === 'hot', 'CPU маңы', d.acpi), tl(lg === 'hot', 'GPU', g.temp)].filter(Boolean).join(', ')}</span>`);
+  else if (lc || lg) issues.push(`<span class="warn">● жылы: ${[tl(lc, 'CPU маңы', d.acpi), tl(lg, 'GPU', g.temp)].filter(Boolean).join(', ')}</span>`);
+  if (d.ram.pct >= 85) issues.push(`<span class="warn">● жады ${Math.round(d.ram.pct)}% толы</span>`);
+  if (b && !b.plugged && b.pct <= 20) issues.push(`<span class="hot">▲ батарея ${b.pct}%</span>`);
+  $('#lead').innerHTML = (issues.length ? issues.join(' · ') : '<span class="okk">✓ Бәрі қалыпты</span>') +
+    ` · CPU <b>${Math.round(d.cpu)}%</b> · жады <b>${Math.round(d.ram.pct)}%</b>` + (top && top.cpu >= 5 ? ` · ең көп жейтін: <b>${esc(top.name)}</b> (${top.cpu.toFixed(0)}%)` : '');
   $('#cpu-sub').textContent = `${st.threads} ағын`;
   $('#gpu-sub').textContent = g.mem_total ? `VRAM ${Math.round(g.mem_used)} / ${Math.round(g.mem_total)} МБ` : '';
   $('#cores').innerHTML = d.per.map((v, i) => `<div title="${i + 1}-ағын: ${v}%"><i style="height:${v}%"></i></div>`).join('');
@@ -205,9 +221,9 @@ function render() {
     (d.disk_io ? `<div class="note num">Диск: оқу ${rate(d.disk_io.read)} · жазу ${rate(d.disk_io.write)}</div>` : '');
   $('#nproc').textContent = `${d.nproc} процесс`;
   const mx = Math.max(1, ...d.top_cpu.map(p => p.cpu));
-  $('#t-cpu').innerHTML = d.top_cpu.map(p => `<tr><td title="PID ${p.pid}">${esc(p.name)}</td><td class="n num"><span class="mini" style="width:${(p.cpu / mx) * 50}px"></span>${p.cpu.toFixed(1)}%</td></tr>`).join('');
+  $('#t-cpu').innerHTML = d.top_cpu.slice(0, 5).map(p => `<tr><td title="PID ${p.pid}">${esc(p.name)}</td><td class="n num"><span class="mini" style="width:${(p.cpu / mx) * 50}px"></span>${p.cpu.toFixed(1)}%</td></tr>`).join('');
   const mm = Math.max(1, ...d.top_mem.map(p => p.mem));
-  $('#t-mem').innerHTML = d.top_mem.map(p => `<tr><td title="PID ${p.pid}">${esc(p.name)}</td><td class="n num"><span class="mini" style="width:${(p.mem / mm) * 50}px;background:var(--blue);box-shadow:none"></span>${p.mem >= 2 ** 30 ? GB(p.mem) + ' ГБ' : Math.round(p.mem / 2 ** 20) + ' МБ'}</td></tr>`).join('');
+  $('#t-mem').innerHTML = d.top_mem.slice(0, 5).map(p => `<tr><td title="PID ${p.pid}">${esc(p.name)}</td><td class="n num"><span class="mini" style="width:${(p.mem / mm) * 50}px;background:var(--blue);box-shadow:none"></span>${p.mem >= 2 ** 30 ? GB(p.mem) + ' ГБ' : Math.round(p.mem / 2 ** 20) + ' МБ'}</td></tr>`).join('');
   drawCharts();
 }
 
@@ -233,7 +249,8 @@ async function poll() {
   } catch { $('#live').classList.add('off'); }
 }
 addEventListener('resize', drawCharts);
-document.addEventListener('keydown', e => { if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return; if (e.key === '1') location.href = '/'; else if (e.key === '2') location.href = '/#work'; });
+$('#morecharts').addEventListener('toggle', drawCharts);
+document.addEventListener('keydown', e => { if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return; if (e.key === '1') location.href = '/'; else if (e.key === '2') location.href = '/#work'; else if (e.key === '4') location.href = '/tokens'; });
 poll(); setInterval(poll, 2000);
 }
 </script>
