@@ -118,6 +118,66 @@ store = Store()
 
 # ---------- әрекеттер ----------
 
+def _tool_summary(name, inp):
+    """Құрал шақыруының бір жолдық сипаттамасы."""
+    inp = inp or {}
+    for key in ("command", "file_path", "notebook_path", "pattern", "url", "query", "path", "description", "prompt"):
+        v = inp.get(key)
+        if isinstance(v, str) and v.strip():
+            return sm.clip(v.replace("\n", " ⏎ "), 300)
+    return sm.clip(json.dumps(inp, ensure_ascii=False), 300)
+
+
+def _result_text(content):
+    if isinstance(content, str):
+        return content
+    parts = []
+    for x in content or []:
+        if x.get("type") == "text":
+            parts.append(x.get("text", ""))
+        elif x.get("type") == "image":
+            parts.append("[сурет]")
+    return "\n".join(parts)
+
+
+def conversation(transcript, limit=4000):
+    """Транскрипттен толық әңгіме: сұраулар, жауаптар, құралдар және нәтижелері.
+    Соңғы `limit` жазба ғана қайтарылады (өте ұзын сессиялар үшін)."""
+    items = []
+    with open(transcript, encoding="utf-8") as f:
+        for line in f:
+            try:
+                d = json.loads(line)
+            except Exception:
+                continue
+            t = d.get("type")
+            if t not in ("user", "assistant") or d.get("isSidechain") or d.get("isMeta"):
+                continue
+            ts = d.get("timestamp")
+            content = (d.get("message") or {}).get("content")
+            if t == "user":
+                if isinstance(content, str):
+                    if sm.is_real_prompt(content):
+                        items.append({"k": "user", "time": ts, "text": content.strip()})
+                    continue
+                for x in content or []:
+                    if x.get("type") == "text" and sm.is_real_prompt(x.get("text", "")):
+                        items.append({"k": "user", "time": ts, "text": x["text"].strip()})
+                    elif x.get("type") == "tool_result":
+                        txt = _result_text(x.get("content"))
+                        items.append({"k": "result", "time": ts, "error": bool(x.get("is_error")),
+                                      "text": txt if len(txt) <= 4000 else txt[:4000] + "\n… (қысқартылды)"})
+                continue
+            for x in content or []:
+                if x.get("type") == "text" and x.get("text", "").strip():
+                    items.append({"k": "assistant", "time": ts, "text": x["text"].strip()})
+                elif x.get("type") == "tool_use":
+                    items.append({"k": "tool", "time": ts, "name": x.get("name"),
+                                  "text": _tool_summary(x.get("name"), x.get("input"))})
+    total = len(items)
+    return {"items": items[-limit:], "total": total, "truncated": total > limit}
+
+
 def resume(e):
     cwd = e.get("cwd") or str(HOME)
     if not Path(cwd).is_dir():
@@ -171,6 +231,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/api/sessions":
             return self._send(200, {"sessions": store.summaries(), "loaded_at": store.loaded_at})
+        m = re.match(r"^/api/session/([0-9a-f-]+)/conversation$", path)
+        if m:
+            e = store.get(m.group(1))
+            if not e or not Path(e["transcript"]).is_file():
+                return self._send(404, {"error": "not found"})
+            return self._send(200, conversation(e["transcript"]))
         m = re.match(r"^/api/session/([0-9a-f-]+)$", path)
         if m:
             e = store.get(m.group(1))

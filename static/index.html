@@ -102,6 +102,29 @@
     border-left: 3px solid var(--red-dim); border-radius: 10px; padding: 14px 16px; color: var(--soft);
   }
   .more { color: var(--red-dim); cursor: pointer; font-size: 13px; padding: 6px 0; }
+  .views { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .view { padding: 8px 14px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .view.on { color: var(--text); border-bottom-color: var(--red); }
+  .conv-head { color: var(--muted); font-size: 12.5px; margin: 14px 0; display: flex; gap: 16px; align-items: center; }
+  .conv-head label { cursor: pointer; display: flex; gap: 6px; align-items: center; }
+  .conv-note { color: var(--amber); font-size: 13px; margin-bottom: 10px; }
+  .msg { margin: 14px 0; max-width: 900px; }
+  .msg .who { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .msg .who span { font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .msg .body { white-space: pre-wrap; word-break: break-word; padding: 10px 14px; border-radius: 12px; }
+  .msg.user .body { background: #1a1d27; border: 1px solid #262b3a; }
+  .msg.user .who { color: var(--soft); }
+  .msg.ai .who { color: var(--red-dim); }
+  .msg.ai .body { background: var(--panel); border-left: 3px solid var(--red-dim); color: var(--soft); }
+  .tools { margin: 6px 0 6px 14px; padding-left: 12px; border-left: 1px dashed #2a3040; font-size: 12.5px; }
+  .hide-tools .tools { display: none; }
+  .tcall { color: var(--muted); padding: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tcall b { color: #8fa3c8; font-weight: 600; }
+  .tcall span { font-family: Consolas, monospace; }
+  .tres summary { color: #59606e; cursor: pointer; padding: 1px 0; font-size: 12px; }
+  .tres.err summary { color: var(--red-dim); }
+  .tres pre { background: #0b0d12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 4px 0 8px;
+    max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--soft); font-size: 12px; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel2);
     border: 1px solid var(--red-dim); padding: 10px 18px; border-radius: 10px; box-shadow: var(--glow);
@@ -142,7 +165,7 @@
 const MONTHS = ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let all = [], shown = [], filter = 'all', selected = null;
+let all = [], shown = [], filter = 'all', selected = null, view = localStorage.getItem('view') || 'sum';
 
 const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -228,12 +251,21 @@ async function select(id, scroll) {
       <button class="btn" id="a-folder">Папканы ашу</button>
       <button class="btn" id="a-copy">ID көшіру</button>
     </div>
+    <div class="views">
+      <div class="view ${view === 'sum' ? 'on' : ''}" data-v="sum">Қысқаша</div>
+      <div class="view ${view === 'conv' ? 'on' : ''}" data-v="conv">Толық әңгіме</div>
+    </div>
+    <div id="v-sum" ${view === 'sum' ? '' : 'hidden'}>
     <h3>Сұраулар (${prompts.length})</h3>
     ${prompts.length > LIMIT ? `<div class="more" id="more">↑ Алдыңғы ${prompts.length - LIMIT} сұрауды көрсету</div>` : ''}
     <div id="prompts">${promptHtml(prompts.slice(-LIMIT))}</div>
     ${e.files?.length ? `<h3>Өзгерген файлдар (${e.files.length})</h3><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div>` : ''}
     <h3>Claude-тың соңғы жауабы</h3>
-    <div class="reply">${esc(e.last_reply || '—')}</div>`;
+    <div class="reply">${esc(e.last_reply || '—')}</div>
+    </div>
+    <div id="v-conv" ${view === 'conv' ? '' : 'hidden'}><div class="empty" style="height:120px">Жүктелуде...</div></div>`;
+  document.querySelectorAll('.view').forEach(v => v.onclick = () => setView(v.dataset.v, id));
+  if (view === 'conv') loadConversation(id);
   $('#a-resume').onclick = () => resumeSel();
   $('#a-note').onclick = async () => (await post('/api/open-note', { id })).ok ? toast('Obsidian ашылды') : toast('Жазба табылмады');
   $('#a-folder').onclick = async () => (await post('/api/open-folder', { id })).ok ? toast('Папка ашылды') : toast('Папка жоқ');
@@ -241,6 +273,51 @@ async function select(id, scroll) {
   const more = $('#more');
   if (more) more.onclick = () => { $('#prompts').innerHTML = promptHtml(prompts); more.remove(); };
   $('#detail').scrollTop = 0;
+}
+
+function setView(v, id) {
+  view = v; localStorage.setItem('view', v);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  $('#v-sum').hidden = v !== 'sum'; $('#v-conv').hidden = v !== 'conv';
+  if (v === 'conv') loadConversation(id);
+}
+
+const convCache = {};
+async function loadConversation(id) {
+  const box = $('#v-conv');
+  if (!box || box.dataset.id === id) return;
+  box.dataset.id = id;
+  const c = convCache[id] || await fetch(`/api/session/${id}/conversation`).then(r => r.ok ? r.json() : null);
+  if (!c || selected !== id) return;
+  convCache[id] = c;
+  const tools = c.items.filter(x => x.k === 'tool').length;
+  let html = `<div class="conv-head">${c.items.length} жазба · ${tools} құрал шақыруы
+    <label><input type="checkbox" id="show-tools" ${localStorage.getItem('tools') === '0' ? '' : 'checked'}> құралдарды көрсету</label></div>`;
+  if (c.truncated) html += `<div class="conv-note">Сессия өте ұзын: соңғы ${c.items.length} жазба көрсетілген (барлығы ${c.total}).</div>`;
+  let i = 0;
+  const items = c.items;
+  while (i < items.length) {
+    const x = items[i];
+    const t = x.time ? hm(new Date(x.time)) : '';
+    if (x.k === 'user') {
+      html += `<div class="msg user"><div class="who">Сіз <span>${t}</span></div><div class="body">${esc(x.text)}</div></div>`; i++;
+    } else if (x.k === 'assistant') {
+      html += `<div class="msg ai"><div class="who">Claude <span>${t}</span></div><div class="body">${esc(x.text)}</div></div>`; i++;
+    } else {
+      // Қатар келген құрал шақырулары мен нәтижелерін бір топқа жинау
+      let g = '', n = 0;
+      while (i < items.length && (items[i].k === 'tool' || items[i].k === 'result')) {
+        const y = items[i];
+        if (y.k === 'tool') { n++; g += `<div class="tcall"><b>${esc(y.name)}</b> <span>${esc(y.text)}</span></div>`; }
+        else g += `<details class="tres ${y.error ? 'err' : ''}"><summary>${y.error ? 'қате' : 'нәтиже'} · ${y.text.length} таңба</summary><pre>${esc(y.text)}</pre></details>`;
+        i++;
+      }
+      html += `<div class="tools">${g || '<div class="tcall"><span>…</span></div>'}</div>`;
+    }
+  }
+  box.innerHTML = html;
+  box.classList.toggle('hide-tools', localStorage.getItem('tools') === '0');
+  $('#show-tools').onchange = ev => { localStorage.setItem('tools', ev.target.checked ? '1' : '0'); box.classList.toggle('hide-tools', !ev.target.checked); };
 }
 
 async function resumeSel() {
