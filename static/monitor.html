@@ -97,13 +97,16 @@ td .mini{display:inline-block;height:3px;background:var(--red);vertical-align:mi
 .note{color:var(--muted);font-size:11px;margin-top:6px}
 
 @media(max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+header{flex-wrap:nowrap}header h1{flex-shrink:0}@media(max-width:480px){header h1{font-size:0!important}header h1::before{font-size:18px}}header h1{white-space:nowrap}.modes{flex-shrink:0}.chips{flex-wrap:nowrap;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent)}.chips span{white-space:nowrap}
+@media(max-width:900px){.chips{display:none}}
+@media(max-width:560px){header{gap:8px}header h1 .full,.live{display:none}.modes a{padding:5px 9px}}
 @media(max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.charts,.bottom{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1 class="x">Claude сессиялары</h1>
+  <h1 class="x">Claude<span class="full"> сессиялары</span></h1>
   <nav class="modes" aria-label="Бөлімдер"><a href="/">Сессиялар</a><a href="/#work">Жұмыс</a><a class="on" href="/monitor" aria-current="page">Жүйе</a></nav>
   <div class="chips" id="chips"></div>
   <div class="grow"></div>
@@ -230,6 +233,7 @@ async function poll() {
   } catch { $('#live').classList.add('off'); }
 }
 addEventListener('resize', drawCharts);
+document.addEventListener('keydown', e => { if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return; if (e.key === '1') location.href = '/'; else if (e.key === '2') location.href = '/#work'; });
 poll(); setInterval(poll, 2000);
 }
 </script>

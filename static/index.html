@@ -166,7 +166,13 @@ body.work main{display:none}
 ::-webkit-scrollbar-thumb{background:#2a1015;border-radius:9px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-thumb:hover{background:#5a1520}
 
-@media(max-width:900px){.over{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+header{flex-wrap:nowrap}header h1{flex-shrink:0}@media(max-width:480px){header h1{font-size:0!important}header h1::before{font-size:18px}}.modes{flex-shrink:0}header h1{white-space:nowrap}
+body.ov-off .over{display:none}
+#ovt[aria-pressed=false]{transform:none;color:var(--muted)}
+@media(max-width:1100px){main{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}}
+@media(max-width:900px){.over{grid-template-columns:minmax(0,1fr);gap:8px}.bars{height:34px}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:660px){.strip{display:none}.over{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){header{gap:8px}header h1 .full,.lbl{display:none}.modes button,.modes a{padding:5px 9px}}
 @media(max-width:760px){
  body{overflow:auto;height:auto;display:block}
  main{grid-template-columns:minmax(0,1fr)}
@@ -175,7 +181,7 @@ body.work main{display:none}
  body.has-sel .side{display:none}
  body.has-sel .detail{display:block}
  .back{display:inline-block;margin-bottom:14px}
- .figs{gap:18px;flex-wrap:wrap}
+ .figs{gap:14px;flex-wrap:wrap}.fig b{font-size:20px}.strip{display:none}
  .dh{grid-template-columns:minmax(0,1fr)}.dh .big{grid-row:auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -183,14 +189,15 @@ body.work main{display:none}
 </head>
 <body>
 <header>
-  <h1 class="x">Claude сессиялары</h1>
+  <h1 class="x">Claude<span class="full"> сессиялары</span></h1>
   <div class="modes" role="tablist">
     <button class="on" data-m="sessions">Сессиялар</button>
     <button data-m="work">Жұмыс<b id="wcount"></b></button>
     <a href="/monitor">Жүйе</a>
   </div>
   <div class="grow"></div>
-  <button class="ghost" id="refresh">Жаңарту</button>
+  <button class="ghost" id="ovt" title="Шолуды жасыру/көрсету (O)" aria-pressed="true">▾<span class="lbl"> Шолу</span></button>
+  <button class="ghost" id="refresh" title="Жаңарту (F5)">⟳<span class="lbl"> Жаңарту</span></button>
 </header>
 <section class="over">
   <div class="figs" id="figs"></div>
@@ -298,6 +305,7 @@ async function load() {
   $('#proj').innerHTML = `<option value="">Барлық жобалар</option><option value="-">Жобасыз</option>` + projects.map(p => `<option>${esc(p)}</option>`).join('');
   $('#proj').value = cur;
   overview(); render();
+  if (!selected && shown.length && innerWidth > 760 && mode === 'sessions') select(shown[0].id);
 }
 
 function render() {
@@ -450,8 +458,20 @@ $('#proj').addEventListener('change', render);
 $('#seg').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
   document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); filter = b.dataset.f; render(); });
 $('#refresh').onclick = async () => { toast('Жаңартылып жатыр…'); await post('/api/refresh'); await load(); await loadTasks(); toast('Жаңартылды'); };
+const setOv = on => { document.body.classList.toggle('ov-off', !on); $('#ovt').setAttribute('aria-pressed', on); $('#ovt').firstChild.textContent = on ? '▾' : '▸'; localStorage.setItem('ov', on ? '1' : '0'); };
+setOv(localStorage.getItem('ov') !== '0');
+$('#ovt').onclick = () => setOv(document.body.classList.contains('ov-off'));
 document.addEventListener('keydown', ev => {
-  if (ev.key === '/' && document.activeElement !== $('#q')) { ev.preventDefault(); $('#q').focus(); return; }
+  const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+  if ((ev.key === '/' && !typing) || (ev.key === 'k' && (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); setMode('sessions'); $('#q').focus(); $('#q').select(); return; }
+  if (ev.key === 'Escape') {
+    if (document.activeElement === $('#q')) { if ($('#q').value) { $('#q').value = ''; render(); } else $('#q').blur(); return; }
+    if (document.body.classList.contains('has-sel') && innerWidth <= 760) { document.body.classList.remove('has-sel'); return; }
+  }
+  if (!typing && (ev.key === 'o' || ev.key === 'щ')) { setOv(document.body.classList.contains('ov-off')); return; }
+  if (!typing && ev.key === '1') { setMode('sessions'); return; }
+  if (!typing && ev.key === '2') { setMode('work'); return; }
+  if (!typing && ev.key === '3') { location.href = '/monitor'; return; }
   if (mode !== 'sessions') return;
   if (document.activeElement === $('#q') && !['ArrowDown', 'ArrowUp', 'Enter'].includes(ev.key)) return;
   if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
