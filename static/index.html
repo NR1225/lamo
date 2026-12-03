@@ -125,6 +125,32 @@
   .tres.err summary { color: var(--red-dim); }
   .tres pre { background: #0b0d12; border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 4px 0 8px;
     max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; color: var(--soft); font-size: 12px; }
+  .modes { display: flex; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .mode { padding: 5px 14px; border-radius: 8px; cursor: pointer; color: var(--soft); font-size: 13.5px; white-space: nowrap; }
+  .mode.on { background: var(--panel2); color: var(--text); box-shadow: inset 0 -2px 0 var(--red); }
+  .mode span { color: var(--amber); font-weight: 600; }
+  body.work main { display: none; }
+  .board { overflow-y: auto; padding: 22px 26px 60px; min-height: 0; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+  .col h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 10px; }
+  .col h2 b { color: var(--text); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card.doing { border-color: rgba(255,59,59,.45); box-shadow: var(--glow); }
+  .card.blocked { border-color: rgba(226,181,92,.5); }
+  .card .ct { font-weight: 600; margin-bottom: 4px; }
+  .card .cm { color: var(--muted); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .card .blk { color: var(--amber); font-size: 13px; margin: 6px 0; }
+  .card .steps { font-size: 12.5px; color: var(--soft); border-left: 2px solid var(--line); padding-left: 10px; margin: 8px 0; }
+  .card .steps div { padding: 2px 0; }
+  .card .steps i { color: var(--muted); font-style: normal; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .card .nx { font-size: 12.5px; color: var(--text); margin: 6px 0; }
+  .card .nx div::before { content: '→ '; color: var(--red-dim); }
+  .card .cb { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .card .cb button { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; color: var(--soft); }
+  .card .cb button:hover { border-color: var(--red-dim); color: var(--text); }
+  .donelist { margin-top: 26px; }
+  .donelist div { padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--soft); font-size: 13px; }
+  .donelist i { color: var(--muted); font-style: normal; margin-right: 8px; }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel2);
     border: 1px solid var(--red-dim); padding: 10px 18px; border-radius: 10px; box-shadow: var(--glow);
@@ -138,6 +164,7 @@
 <body>
 <header>
   <div class="logo"><b>◆</b> Claude Сессиялар</div>
+  <div class="modes"><div class="mode on" data-m="sessions">Сессиялар</div><div class="mode" data-m="work">Жұмыс <span id="work-count"></span></div></div>
   <div class="stats" id="stats"></div>
   <div class="spacer"></div>
   <button class="iconbtn" id="refresh" title="Жаңарту">⟳ Жаңарту</button>
@@ -159,6 +186,7 @@
     <div class="empty">Сол жақтан сессияны таңдаңыз<br><br>↑ ↓ — ауысу · Enter — жалғастыру</div>
   </section>
 </main>
+<section class="board" id="board" hidden></section>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -320,6 +348,62 @@ async function loadConversation(id) {
   $('#show-tools').onchange = ev => { localStorage.setItem('tools', ev.target.checked ? '1' : '0'); box.classList.toggle('hide-tools', !ev.target.checked); };
 }
 
+let tasks = [], mode = 'sessions';
+const TS = { doing: ['⏳', 'Жүріп жатыр'], blocked: ['⛔', 'Тоқтап тұр'], paused: ['⏸', 'Кейінге қалған'], done: ['✅', 'Бітті'] };
+function shortTime(iso) { if (!iso) return ''; const d = new Date(iso); return dayLabel(d) === 'Бүгін' ? hm(d) : `${dayLabel(d)}, ${hm(d)}`; }
+
+async function loadTasks() {
+  tasks = (await fetch('/api/tasks').then(r => r.json())).tasks;
+  const open = tasks.filter(t => t.status !== 'done').length;
+  $('#work-count').textContent = open ? `· ${open}` : '';
+  if (mode === 'work') renderBoard();
+}
+
+function card(t) {
+  const steps = (t.steps || []).slice(-4);
+  const sess = (t.known_sessions || []).slice(-1)[0];
+  return `<div class="card ${t.status}">
+    <div class="ct">${esc(t.title)}</div>
+    <div class="cm">${t.project ? `<span class="proj">${esc(t.project)}</span>` : ''}<span>${shortTime(t.updated)}</span><span>#${t.id}</span></div>
+    ${t.blocker ? `<div class="blk">⛔ ${esc(t.blocker)}</div>` : ''}
+    ${steps.length ? `<div class="steps">${steps.map(x => `<div><i>${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div>` : ''}
+    ${(t.next || []).length ? `<div class="nx">${t.next.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
+    <div class="cb">
+      ${sess ? `<button data-act="session" data-s="${sess}">Сессияны ашу</button><button data-act="resume" data-s="${sess}">▶ Жалғастыру</button>` : ''}
+      ${t.status !== 'done' ? `<button data-act="done" data-id="${t.id}">✅ Бітті</button>` : ''}
+      ${t.status === 'doing' ? `<button data-act="paused" data-id="${t.id}">⏸ Кейінге</button>` : ''}
+      ${t.status !== 'doing' && t.status !== 'done' ? `<button data-act="doing" data-id="${t.id}">⏳ Қайта бастау</button>` : ''}
+    </div></div>`;
+}
+
+function renderBoard() {
+  const col = st => {
+    const list = tasks.filter(t => t.status === st);
+    return `<div class="col"><h2>${TS[st][0]} ${TS[st][1]} <b>${list.length}</b></h2>${list.map(card).join('') || '<div class="cm">жоқ</div>'}</div>`;
+  };
+  const done = tasks.filter(t => t.status === 'done').slice(0, 30);
+  $('#board').innerHTML = `<div class="cols">${col('doing')}${col('blocked')}${col('paused')}</div>
+    <div class="donelist"><h3>✅ Жақында біткен</h3>${done.map(t => `<div><i>${shortTime(t.updated)}</i><b>${esc(t.title)}</b>
+      ${t.project ? ` · <span class="proj">${esc(t.project)}</span>` : ''}${t.summary ? ` — ${esc(t.summary)}` : ''}</div>`).join('') || '<div>жоқ</div>'}</div>`;
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x.dataset.m === m));
+  document.body.classList.toggle('work', m === 'work');
+  $('#board').hidden = m !== 'work';
+  if (m === 'work') renderBoard();
+}
+document.querySelectorAll('.mode').forEach(x => x.onclick = () => setMode(x.dataset.m));
+$('#board').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'session') { setMode('sessions'); $('#q').value = ''; render(); select(b.dataset.s, true); return; }
+  if (act === 'resume') { const r = await post('/api/resume', { id: b.dataset.s }); toast(r.ok ? 'Терминалда ашылып жатыр...' : 'Ашылмады'); return; }
+  const r = await post('/api/task-status', { id: b.dataset.id, status: act });
+  if (r.ok) { toast(TS[act][0] + ' ' + TS[act][1]); loadTasks(); }
+});
+
 async function resumeSel() {
   if (!selected) return;
   const r = await post('/api/resume', { id: selected });
@@ -333,7 +417,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
   t.classList.add('on'); filter = t.dataset.f; render();
 });
-$('#refresh').onclick = async () => { toast('Жаңартылып жатыр...'); await post('/api/refresh'); await load(); toast('Жаңартылды'); };
+$('#refresh').onclick = async () => { toast('Жаңартылып жатыр...'); await post('/api/refresh'); await load(); await loadTasks(); toast('Жаңартылды'); };
 document.addEventListener('keydown', ev => {
   if (ev.key === '/' && document.activeElement !== $('#q')) { ev.preventDefault(); $('#q').focus(); return; }
   if (document.activeElement === $('#q') && ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp' && ev.key !== 'Enter') return;
@@ -348,9 +432,10 @@ document.addEventListener('keydown', ev => {
 let lastRefresh = Date.now();
 window.addEventListener('focus', async () => {
   if (Date.now() - lastRefresh < 15000) return;
-  lastRefresh = Date.now(); await post('/api/refresh'); await load();
+  lastRefresh = Date.now(); await post('/api/refresh'); await load(); await loadTasks();
 });
-load();
+load(); loadTasks();
+setInterval(loadTasks, 20000);
 </script>
 </body>
 </html>

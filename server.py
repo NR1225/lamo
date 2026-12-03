@@ -34,6 +34,9 @@ SESSION_ID_RE = re.compile(r"^[0-9a-f-]{8,64}$")
 _spec = importlib.util.spec_from_file_location("session_memory", CLAUDE / "hooks" / "session_memory.py")
 sm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sm)
+_spec2 = importlib.util.spec_from_file_location("work_state", CLAUDE / "hooks" / "work_state.py")
+ws = importlib.util.module_from_spec(_spec2)
+_spec2.loader.exec_module(ws)
 
 
 # ---------- деректер ----------
@@ -229,6 +232,12 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/tasks":
+            state = ws.load()
+            tasks = sorted(state["tasks"].values(), key=lambda t: t["updated"], reverse=True)
+            for t in tasks:  # тапсырманың сессиялары тізімде бар ма
+                t["known_sessions"] = [x for x in t.get("sessions", []) if store.get(x)]
+            return self._send(200, {"tasks": tasks})
         if path == "/api/sessions":
             return self._send(200, {"sessions": store.summaries(), "loaded_at": store.loaded_at})
         m = re.match(r"^/api/session/([0-9a-f-]+)/conversation$", path)
@@ -252,6 +261,19 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             body = {}
         path = self.path
+        if path == "/api/task-status":
+            tid, st = str(body.get("id", "")), body.get("status")
+            state = ws.load()
+            t = state["tasks"].get(tid)
+            if not t or st not in ws.STATUS:
+                return self._send(400, {"error": "bad request"})
+            t["status"] = st
+            if st == "done":
+                t["next"], t["blocker"] = [], None
+            t["updated"] = ws.now()
+            t.setdefault("steps", []).append({"time": t["updated"], "text": f"қосымшадан: {ws.STATUS[st][1]}"})
+            ws.save(state)
+            return self._send(200, {"ok": True})
         if path == "/api/refresh":
             store.refresh()
             return self._send(200, {"ok": True, "count": len(store.sessions)})
