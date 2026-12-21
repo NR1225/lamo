@@ -22,8 +22,8 @@ Lamo — жеңіл әрі тыныш; Lamo Pro фонда диск пен фа�
 
 ## Орнату (Python керек емес)
 
-1. [Releases](../../releases) бетінен `Lamo-portable.zip` немесе `LamoPro-portable.zip` жүктеңіз.
-2. Ашып, **`install.cmd`**-ті екі рет басыңыз.
+1. [Releases](../../releases) бетінен **`LamoSetup.exe`** (немесе `LamoProSetup.exe`) жүктеп, іске қосыңыз — бір файл, zip ашудың керегі жоқ.
+2. Немесе: `Lamo-portable.zip` / `LamoPro-portable.zip` жүктеп, ашып, **`install.cmd`**-ті екі рет басыңыз.
 3. Орнатқыш өз папкасынан тыс **әр өзгеріске рұқсат сұрайды**:
    - Claude Code hook-тары (`~/.claude/hooks`, `settings.json` — бар hook-тарыңыз сақталады);
    - `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md` ішіне қысқа Lamo блогы;

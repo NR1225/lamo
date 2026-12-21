@@ -10,4 +10,6 @@ exit /b 0
 "%PY%" -m PyInstaller --noconfirm --clean %1.spec || exit /b 1
 copy /y installer\* dist\%1\ >nul
 powershell -NoProfile -Command "Compress-Archive -Path dist\%1\* -DestinationPath dist\%1-portable.zip -Force"
+set LAMO_SETUP_NAME=%1
+"%PY%" -m PyInstaller --noconfirm Setup.spec || exit /b 1
 exit /b 0

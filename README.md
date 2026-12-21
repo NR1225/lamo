@@ -22,8 +22,8 @@ Lamo is light and quiet; Lamo Pro adds background disk and file indexing.
 
 ## Install (no Python needed)
 
-1. Download `Lamo-portable.zip` or `LamoPro-portable.zip` from [Releases](../../releases).
-2. Unzip, double-click **`install.cmd`**.
+1. Download **`LamoSetup.exe`** (or `LamoProSetup.exe`) from [Releases](../../releases) and run it — one file, nothing to unzip.
+2. Or: download `Lamo-portable.zip` / `LamoPro-portable.zip`, unzip, double-click **`install.cmd`**.
 3. The installer **asks before each change** outside its own folder:
    - Claude Code hooks (`~/.claude/hooks`, `settings.json` — your existing hooks are kept);
    - a short Lamo block in `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md`;

@@ -22,8 +22,8 @@ Lamo лёгкая и тихая; Lamo Pro добавляет фоновую ин
 
 ## Установка (Python не нужен)
 
-1. Скачайте `Lamo-portable.zip` или `LamoPro-portable.zip` в [Releases](../../releases).
-2. Распакуйте и дважды щёлкните **`install.cmd`**.
+1. Скачайте **`LamoSetup.exe`** (или `LamoProSetup.exe`) в [Releases](../../releases) и запустите — один файл, распаковывать не нужно.
+2. Или: скачайте `Lamo-portable.zip` / `LamoPro-portable.zip`, распакуйте и дважды щёлкните **`install.cmd`**.
 3. Установщик **спрашивает разрешение на каждое изменение** вне своей папки:
    - хуки Claude Code (`~/.claude/hooks`, `settings.json` — ваши хуки сохраняются);
    - короткий блок Lamo в `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md`;
