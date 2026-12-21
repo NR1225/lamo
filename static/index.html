@@ -3,524 +3,762 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23050608%22/%3E%3Cpath d=%22M32 8 56 32 32 56 8 32Z%22 fill=%22none%22 stroke=%22%23ff2a3d%22 stroke-width=%225%22/%3E%3Cpath d=%22M32 22 42 32 32 42 22 32Z%22 fill=%22%23ff2a3d%22/%3E%3C/svg%3E">
-<title>Claude сессиялары</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b0204%22/%3E%3Cpath d=%22M32 16 48 32 32 48 16 32Z%22 fill=%22%23ff3b4e%22/%3E%3C/svg%3E">
+<title>Lamo</title>
+<link rel="stylesheet" href="/lamo.css">
 <style>
-/* VOICE work tool, but one visual world: the user's Tron: Ares terminal
-   IDEA a Grid control console: sessions are light-cycle runs logged on a red neon grid
-   PICTURE 30-day activity strip drawn as glowing neon columns over a perspective grid floor
-   COLOUR void black #050608, neon red #ff2a3d leads, ice blue #3fa2f0 = finished (validated), soft white ink
-   TYPE Exo 2 900 uppercase wide-tracked for display + Exo 2 for text (Cyrillic + Kazakh)
-   LAYOUT laptop: header bar, figures + strip band, list | detail panels with corner brackets; phone: one column */
-:root{color-scheme:dark;--bg:#050608;--ink:#eef1f6;--soft:#b9c0cc;--muted:#7b8494;--line:#1c2029;--panel:#0b0d12;--panel2:#11141b;
---red:#ff2a3d;--red2:#ff5a68;--ok:#3fa2f0;--amber:#e2b55c;--glow:0 0 6px rgba(255,42,61,.75),0 0 18px rgba(255,42,61,.35);--edge:rgba(255,42,61,.55)}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:13.5px/1.45 "Exo 2","Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr;overflow:hidden;position:relative}
-body::before{content:"";position:fixed;left:-20%;right:-20%;bottom:-10%;height:60%;z-index:-1;pointer-events:none;
-background-image:linear-gradient(rgba(255,42,61,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,42,61,.22) 1px,transparent 1px);background-size:56px 56px;
-transform:perspective(420px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(to top,#000 10%,transparent 85%)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 340px at 50% 108%,rgba(255,42,61,.18),transparent 70%),radial-gradient(700px 220px at 50% -60px,rgba(255,42,61,.12),transparent 70%)}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.x{font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.05}
-.num{font-variant-numeric:tabular-nums}
+/* Лаунчер: бір іздеу жолы + тізім. Enter — жалғастыру, → — толығы. */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+.wrap{flex:1;min-height:0;display:flex;justify-content:center;padding:0 30px 22px}
+body:not(.m-sessions) .wrap,body:not(.m-home) .home{display:none}
 
-header{display:flex;align-items:center;gap:16px;padding:9px max(2vw,14px);flex-wrap:wrap;border-bottom:1px solid var(--edge);box-shadow:0 1px 0 rgba(255,42,61,.25),0 8px 24px -12px rgba(255,42,61,.45);background:linear-gradient(180deg,rgba(255,42,61,.07),transparent);position:relative;overflow:hidden}
-header::after{content:"";position:absolute;left:-30%;bottom:-1px;width:30%;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:var(--glow);animation:scan 6s linear infinite}
-@keyframes scan{to{left:100%}}
-header h1{margin:0;font-size:clamp(16px,1.6vw,20px);color:#fff;text-shadow:var(--glow)}
-header h1::before{content:"◆ ";color:var(--red)}
-.modes{display:flex;border:1px solid var(--edge);border-radius:4px;overflow:hidden;box-shadow:inset 0 0 12px rgba(255,42,61,.12)}
-.modes button{border:0;background:none;padding:5px 12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:var(--soft)}
-.modes button.on{background:rgba(255,42,61,.16);color:#fff;text-shadow:var(--glow);box-shadow:inset 0 -2px 0 var(--red)}
-.modes b{color:var(--red);margin-left:6px}
-.modes a{padding:5px 12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:var(--soft);text-decoration:none;display:flex;align-items:center}
-.modes a:hover{color:#fff}
-.grow{flex:1}
-.ghost{border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:4px;padding:5px 11px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:600}
-.ghost:hover{border-color:var(--red);color:#fff;box-shadow:var(--glow)}
+.ctxb{display:inline-block;margin-left:6px;font-size:10.5px;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--muted);vertical-align:1px}
+.ctxb.warn{color:var(--amber);border-color:rgba(255,138,61,.5)}
+.ctxb.hot{color:#fff;background:var(--primary);border-color:var(--primary)}
+.ctxw{margin:12px 0 2px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;font-size:12.5px;color:var(--soft);display:grid;gap:6px}
+.ctxw.hot{border-color:var(--primary);background:rgba(255,59,78,.07)}
+.ctxw .tr{height:4px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.ctxw .tr i{display:block;height:100%;background:linear-gradient(90deg,#7a1422,var(--primary))}
+.ctxw .r{display:flex;align-items:center;gap:10px}
+/* басты бет — Holo Core: сол жақта Жалғастыру, ортада өзек (бүгінгі токен), оң жақта Жүйе мен 7 күн, төменде іздеу */
+.home{flex:1;min-height:0;display:grid;grid-template-rows:1fr auto;padding:0 30px}
+.hw{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,1.1fr) minmax(0,1fr);gap:26px;min-height:0}
+.hcol{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:0}
+.hcol .panel{min-height:0;display:flex;flex-direction:column}
+.hp-cont{flex:0 1 auto;max-height:50%}
+/* хабар тақтасы: Claude сессиялары арасында (lamo_board.py хуктары жеткізеді) */
+.board{flex:0 1 auto}
+.blist{overflow-y:auto;min-height:0;max-height:220px;margin:0 -6px;padding:0 6px}
+.bm{padding:7px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
+.bm:last-child{border-bottom:0}
+.bm .bh{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:11.5px}
+.bm .bh b{color:var(--soft);font-weight:600}
+.bm .bh .to{color:var(--primary)}
+.bm .bt{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin-top:2px}
+.bm.full .bt{display:block}
+.bm .bx{border:0;background:none;color:var(--dim);padding:0 3px;font-size:12px;opacity:.6}
+.bm .bx:hover{color:var(--ink);opacity:1}
+.bm .bx.on{color:var(--amber);opacity:1}
+.bm.pin{background:rgba(255,194,77,.04)}
+.bform{margin-top:8px;display:grid;gap:6px}
+.bform textarea{resize:none;border:1px solid var(--line2);border-radius:10px;background:rgba(30,6,10,.6);padding:8px 10px;outline:0;font:inherit;font-size:13px;color:var(--ink);max-height:120px}
+.bform textarea:focus{border-color:var(--primary)}
+.brow{display:flex;align-items:center;gap:8px}
+.brow select{background:rgba(30,6,10,.8);border:1px solid var(--line2);border-radius:8px;height:28px;padding:0 6px;font-size:12.5px;max-width:170px}
+.bpin{font-size:12px;color:var(--soft);display:flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap}
+.bpin input{accent-color:var(--primary)}
+.hlist{overflow-y:auto;min-height:0;margin:0 -6px;padding:0 6px}
+.hlist .it{height:auto;padding:10px 4px;margin:0;border-radius:0;border-bottom:1px solid var(--line);gap:12px}
+.hlist .it:last-child{border-bottom:0}
+.hlist .it:hover{background:var(--hover)}
+.hlist .it .dot{width:8px;height:8px}
+.hlist .tm{display:block!important;color:var(--soft);font-size:12px}
+.hlist .play{width:30px;height:30px;border-radius:50%;border:1px solid var(--primary);background:none;color:var(--ice);display:grid;place-items:center;flex-shrink:0;transition:background-color .15s,box-shadow .15s}
+.hlist .it:hover .play,.hlist .play:focus-visible{background:var(--primary);color:var(--on-primary);box-shadow:var(--glow)}
+.hlist .play svg{width:10px;height:10px;fill:currentColor;margin-left:2px}
+.hlist .it:first-child{background:rgba(255,59,78,.06)}
+body.m-home .nav .clock{visibility:hidden}
+.meter{margin:9px 0}
+.meter .r{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft)}
+.meter .r span:last-child{color:var(--ice)}
+.meter .tr{height:3px;background:rgba(255,255,255,.06);border-radius:3px;margin-top:5px}
+.meter .tr i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7a1422,var(--primary));box-shadow:0 0 8px var(--primary);transition:width .6s}
+.meter.hi .tr i{background:linear-gradient(90deg,#7a5a10,var(--acc));box-shadow:0 0 8px var(--acc)}
+.wave{display:block;width:100%;height:90px}
+.days{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px}
+.days span.on{color:var(--ice)}
+a.panel{display:flex;transition:border-color .15s}
+a.panel:hover{border-color:var(--line2)}
+a.panel h2::after{content:"→";margin-left:auto;color:var(--dim)}
+.hfoot{display:flex;justify-content:center;padding:14px 0 22px;position:relative}
+/* іздеу нәтижелері: іздеу жолының үстінде ашылатын карта, әр жол ішінен ашылып-жабылады */
+.hres{position:absolute;bottom:calc(100% - 6px);left:50%;transform:translateX(-50%);width:min(900px,86vw);max-height:min(64vh,640px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(40,8,14,.94),rgba(18,3,6,.96));border:1px solid var(--line2);border-radius:18px;box-shadow:0 -10px 60px rgba(0,0,0,.6),0 0 40px rgba(255,59,78,.12);
+  backdrop-filter:blur(14px);z-index:5;overflow:hidden;animation:hres-in .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes hres-in{from{opacity:0;transform:translate(-50%,14px) scale(.98)}}
+.hres::before{content:"";position:absolute;left:30px;right:30px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent)}
+.hres-h{display:flex;align-items:center;gap:6px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--primary);cursor:pointer;flex-shrink:0}
+.hres-h .hx{border:1px solid var(--line);background:none;color:var(--soft);border-radius:8px;height:26px;padding:0 9px;font-size:12px;letter-spacing:.02em;text-transform:none}
+.hres-h .hx:hover{border-color:var(--primary);color:var(--ink)}
+.hres.fold .hres-b,.hres.fold .hres-f{display:none}
+.hres.fold [data-h="fold"]{transform:rotate(180deg)}
+.hres-b{overflow-y:auto;padding:4px 8px 8px;min-height:0}
+.hres-f{display:flex;gap:16px;padding:8px 18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);flex-shrink:0;flex-wrap:wrap}
+.hres-f span{display:flex;gap:6px;align-items:center}
+.hres .grp{padding:10px 10px 4px}
+.rc{border-radius:12px;margin:2px 0;border:1px solid transparent;transition:background-color .15s,border-color .15s}
+.rc.cur{background:var(--hover);border-color:var(--line)}
+.rc.open{background:rgba(255,59,78,.06);border-color:var(--line2)}
+.rc-h{display:flex;align-items:center;gap:12px;padding:9px 10px;cursor:pointer}
+.rc-h .ic{width:28px;height:28px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;flex-shrink:0}
+.rc-h .ic svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rc-h .ib{flex:1;min-width:0}
+.rc-h .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-h .s{font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:center;white-space:nowrap;overflow:hidden}
+.rc-h .s .w{color:var(--amber)}
+.rc-h .tm{font-size:12px;color:var(--dim);flex-shrink:0}
+.rc-h .chev{color:var(--dim);transition:transform .2s;flex-shrink:0;width:16px;text-align:center}
+.rc.open .chev{transform:rotate(90deg);color:var(--primary)}
+.rc mark{background:none;color:var(--ice);text-decoration:underline;text-decoration-color:var(--primary);text-underline-offset:3px}
+.rc-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s ease}
+.rc.open .rc-b{grid-template-rows:1fr}
+.rc-b>div{overflow:hidden}
+.rc-in{padding:2px 14px 14px 50px;font-size:13px}
+.rc-in .acts{margin:8px 0 2px}
+.rc-in .lbl{margin:10px 0 3px}
+.rc-in .q{-webkit-line-clamp:3}
+.rc-in .reply{max-height:160px;overflow:hidden;position:relative;padding:10px 14px;font-size:13px}
+.rc-in .reply::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(transparent,var(--bg))}
+.rc-in .m{color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;align-items:center}
+.hsearch{display:flex;align-items:center;gap:12px;width:min(720px,70vw);height:50px;padding:0 22px;border:1px solid var(--line2);border-radius:30px;background:rgba(30,6,10,.7);box-shadow:0 0 40px rgba(255,59,78,.12);cursor:text}
+.hsearch:focus-within{border-color:var(--primary);box-shadow:0 0 40px rgba(255,59,78,.3)}
+.hsearch svg{width:18px;height:18px;fill:none;stroke:var(--primary);stroke-width:2;stroke-linecap:round}
+.hsearch input{flex:1;border:0;background:none;outline:0;font-size:15px;height:100%}
+.hsearch input::placeholder{color:var(--dim)}
+@media(max-width:1000px){.home{overflow-y:auto;display:block;padding:0 16px}.hw{grid-template-columns:minmax(0,1fr)}.core{order:-1;height:340px}.core svg{width:300px}.hlist{overflow:visible}}
+.box{width:100%;max-width:none;height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;
+ box-shadow:0 24px 60px -20px rgba(0,0,0,.8);overflow:hidden;transition:max-width .25s cubic-bezier(.32,.72,0,1)}
 
-.over{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:end;padding:10px max(2vw,14px) 12px;border-bottom:1px solid var(--line)}
-.figs{display:flex;gap:20px}
-.fig b{display:block;font-size:clamp(22px,2.2vw,30px);font-weight:800;color:#fff;text-shadow:0 0 14px rgba(238,241,246,.25)}
-.fig span{color:var(--muted);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
-.fig.alert b{color:var(--red);text-shadow:var(--glow)}
-.strip h2{font-size:12px;font-weight:600;margin:0 0 8px;color:var(--soft);letter-spacing:.04em}
-.bars{display:flex;align-items:flex-end;gap:3px;height:48px;border-bottom:1px solid var(--edge);box-shadow:0 1px 8px -2px rgba(255,42,61,.5)}
-.bar{flex:1;display:flex;flex-direction:column-reverse;gap:2px;height:100%;cursor:pointer}
-.bar i{display:block;border-radius:2px 2px 0 0}
-.bar i.ok{background:var(--ok);box-shadow:0 0 8px rgba(63,162,240,.55)}
-.bar i.cut{background:var(--red);box-shadow:var(--glow)}
-.bar:hover{background:rgba(255,42,61,.08)}
-.bar.today{box-shadow:inset 0 -3px 0 #fff}
-.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10.5px;margin-top:5px;letter-spacing:.08em;text-transform:uppercase}
-.legend{display:flex;gap:14px;color:var(--soft);font-size:12px;margin-left:auto}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.tip{position:fixed;pointer-events:none;background:#0b0d12;color:#fff;border:1px solid var(--red);box-shadow:var(--glow);padding:6px 10px;border-radius:4px;font-size:12.5px;opacity:0;transition:opacity .12s;z-index:9;white-space:nowrap}
+.sbar{display:flex;align-items:center;gap:12px;padding:0 18px;height:64px;border-bottom:1px solid var(--line);flex-shrink:0}
+.sbar svg{width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.sbar input{flex:1;height:100%;border:0;background:none;outline:0;font-size:18px;font-weight:500}
+.sbar input::placeholder{color:var(--dim)}
+.sbar input::-webkit-search-cancel-button{display:none}
+.aif{display:flex;gap:4px;flex-shrink:0}
+.aif button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer}
+.aif button i{font-style:normal;color:var(--dim);margin-left:2px}
+.aif button.on{border-color:var(--primary);color:var(--ice, #fff);background:rgba(255,59,78,.12)}
+.ai{font-size:10.5px;font-weight:700;letter-spacing:.3px;padding:1px 6px;border-radius:4px;border:1px solid currentColor;opacity:.9}
+.ai-claude{color:#ff8a5c}.ai-codex{color:#5cc8ff}.ai-cursor{color:#c9a7ff}
+.sbar .logo{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12.5px;font-weight:700;white-space:nowrap}
+.sbar .logo i{width:9px;height:9px;border-radius:2px;background:var(--primary);transform:rotate(45deg);opacity:.8}
 
-main{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);min-height:0}
-.side{border-right:1px solid var(--edge);display:grid;grid-template-rows:auto 1fr;min-height:0;background:rgba(5,6,8,.72);box-shadow:1px 0 14px -6px rgba(255,42,61,.5)}
-.filters{padding:10px 12px;display:grid;gap:6px;border-bottom:1px solid var(--line)}
-.filters input,.filters select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 9px;font-size:13.5px}
-.filters input:focus,.filters select:focus{border-color:var(--red);box-shadow:var(--glow);outline:none}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.seg button{border:0;background:none;padding:5px 4px;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button.on{background:rgba(255,42,61,.14);color:#fff;box-shadow:inset 0 -2px 0 var(--red)}
-.list{overflow-y:auto;padding-bottom:30px}
-.day{position:sticky;top:0;background:rgba(5,6,8,.94);backdrop-filter:blur(6px);padding:8px 12px 5px;font-size:11px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;z-index:1;letter-spacing:.1em;text-transform:uppercase}
-.day b{color:var(--red);text-shadow:var(--glow);font-weight:800}
-.day span{color:var(--muted)}
-.row{display:grid;grid-template-columns:50px minmax(0,1fr);gap:1px 10px;padding:7px 12px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;transition:background .15s}
-.row:hover{background:rgba(255,42,61,.06)}
-.row.sel{background:linear-gradient(90deg,rgba(255,42,61,.18),rgba(255,42,61,.03))}
-.row.sel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red);box-shadow:var(--glow)}
-.row .t{font-size:14.5px;grid-row:span 2;color:#fff;letter-spacing:.02em}
-.row.sel .t{color:var(--red);text-shadow:var(--glow)}
-.row .ti{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .m{display:flex;gap:8px;color:var(--muted);font-size:11.5px;flex-wrap:wrap}
-.st{font-weight:700;white-space:nowrap}
-.st.ok{color:var(--ok)}
-.st.cut{color:var(--red);text-shadow:0 0 8px rgba(255,42,61,.5)}
-.pj{color:var(--ink);font-weight:600}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,38%)}
+.sside{border-left:1px solid var(--line);display:grid;place-items:center;padding:20px;min-height:0}
+.sside .core{width:100%;height:100%}
+.sside .core>*{--cs:min(100cqi,58vh)}
+body.pv-on .sside{display:none}
+body.pv-on .body{grid-template-columns:minmax(320px,38%) minmax(0,1fr)}
+.list{overflow-y:auto;padding:6px 8px 14px}
+.grp{font-size:11.5px;font-weight:700;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;padding:12px 12px 4px;display:flex;justify-content:space-between}
+.it{display:flex;align-items:center;gap:12px;padding:0 12px;height:48px;border-radius:12px;cursor:pointer;position:relative}
+.it:hover{background:var(--hover)}
+.it.cur{background:var(--raise)}
+.it .ic{width:28px;height:28px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;flex-shrink:0}
+.it .ic svg{width:14px;height:14px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.it .ib{flex:1;min-width:0}
+.it .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;gap:7px;align-items:center}
+.it .s .w{color:var(--amber)}
+.it .tm{font-size:12.5px;color:var(--dim);flex-shrink:0}
+.it .go{display:none;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0}
+.it.cur .go{display:flex}
+.it.cur .tm{display:none}
+.it mark{background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line3);text-underline-offset:3px}
+.nil{color:var(--muted);text-align:center;padding:40px 0}
 
-.detail{overflow-y:auto;padding:16px clamp(14px,2.2vw,30px) 40px;min-height:0}
-.empty{color:var(--muted);display:grid;place-items:center;height:100%;text-align:center;letter-spacing:.06em}
-.back{display:none}
-.dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;align-items:start;padding:11px 14px;border:1px solid var(--edge);border-radius:6px;background:rgba(11,13,18,.82);position:relative;box-shadow:inset 0 0 30px rgba(255,42,61,.06),0 0 22px -10px rgba(255,42,61,.6)}
-.dh::before,.dh::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--red);filter:drop-shadow(0 0 4px var(--red))}
-.dh::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
-.dh::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
-.dh .big{font-size:clamp(24px,2.4vw,32px);grid-row:span 3;color:var(--red);text-shadow:var(--glow)}
-.dh h2{margin:2px 0 0;font-size:clamp(14px,1.3vw,17px);color:#fff}
-.dh .m{color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px}
-.dh code{color:var(--muted);overflow-wrap:anywhere;font-size:11px}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:5px 11px;min-height:30px;letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:700;color:var(--soft)}
-.btn:hover{border-color:var(--red);color:#fff}
-.btn.go{background:linear-gradient(180deg,#ff3b4d,#c4101f);border-color:#ff5a68;color:#fff;box-shadow:var(--glow);text-shadow:0 0 6px rgba(255,255,255,.4)}
-.btn.go:hover{filter:brightness(1.12)}
-.btn:disabled{opacity:.35;cursor:default}
-.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.tabs button{border:0;background:none;padding:5px 0;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.tabs button.on{color:#fff;border-bottom-color:var(--red);text-shadow:var(--glow)}
-h3{font-size:10.5px;margin:14px 0 5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
-h3 span{color:var(--muted);font-weight:600}
-.pr{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
-.pr .t{color:var(--muted);font-size:11.5px;padding-top:1px}
-.pr .x2{white-space:pre-wrap;overflow-wrap:anywhere}
-.files code{display:block;color:var(--soft);padding:2px 0;font-size:11.5px;overflow-wrap:anywhere}
-.reply{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(11,13,18,.85);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:0 4px 4px 0;padding:9px 12px;color:var(--soft)}
-.more{background:none;border:0;color:var(--red);padding:6px 0;font-weight:700}
-.ch{color:var(--muted);font-size:11.5px;margin:8px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.ch label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.ch input{accent-color:var(--red)}
-.msg{margin:8px 0;max-width:860px}
-.msg .w{font-size:10.5px;font-weight:800;margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase}
-.msg .w span{font-weight:400;color:var(--muted);margin-left:8px}
-.msg .b{white-space:pre-wrap;overflow-wrap:anywhere;padding:6px 10px;border-radius:4px}
-.msg.u .b{background:var(--panel2);border:1px solid var(--line)}
-.msg.a .w{color:var(--red);text-shadow:0 0 8px rgba(255,42,61,.5)}
-.msg.a .b{border:1px solid rgba(255,42,61,.22);border-left:3px solid var(--red);background:rgba(11,13,18,.85);color:var(--soft)}
-.tools{margin:3px 0 3px 12px;padding-left:10px;border-left:1px dashed rgba(255,42,61,.3);font-size:11.5px}
-.notools .tools{display:none}
-.tc{color:var(--muted);padding:1px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc b{color:var(--ok);font-weight:700}
-.tc span{font-family:Consolas,monospace}
-.tr summary{color:var(--muted);cursor:pointer;font-size:11px}
-.tr.err summary{color:var(--red)}
-.tr pre{background:#07080b;border:1px solid var(--line);border-radius:4px;padding:10px;margin:4px 0 8px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;color:var(--soft)}
+.pv{border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 30px;min-height:0}
+.pv h2{margin:0;font-size:18px;font-weight:800;line-height:1.35}
+.pv .m{color:var(--muted);display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;margin-top:4px;align-items:center}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+.lbl{font-size:11.5px;color:var(--dim);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:16px 0 5px}
+.q{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.reply{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;line-height:1.6;color:#f5dadd}
+.reply b,.msg b{font-weight:700;color:var(--ink)}
+.reply code,.msg code{font-family:Consolas,monospace;font-size:12.5px;background:var(--panel2);border:1px solid var(--line);padding:0 5px;border-radius:5px}
+.steps div{padding:4px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft);display:flex;gap:10px}
+.steps i{color:var(--dim);font-style:normal;flex-shrink:0}
+.nx div{font-size:13.5px;padding:2px 0}.nx div::before{content:"→ ";color:var(--dim)}
+.bk{color:var(--amber);margin-top:10px}
+.pr{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pr .t2{color:var(--dim);font-size:12px}
+.pr .x2{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--soft)}
+.files code{display:block;color:var(--soft);padding:1px 0;font-size:12px;overflow-wrap:anywhere}
+.msg{margin:10px 0}
+.msg .w{font-size:12px;color:var(--dim);margin-bottom:3px;font-weight:600}
+.msg .b{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 14px;border-radius:14px}
+.msg.u .b{background:var(--raise)}
+.msg.a .b{background:var(--bg);border:1px solid var(--line);line-height:1.6;color:#f5dadd}
+details.fold{margin-top:12px}
 
-.board{overflow-y:auto;padding:14px max(2vw,14px) 40px;min-height:0}
-body.work main{display:none}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
-.col h2{font-size:11px;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
-.col h2 b{font-size:16px;color:#fff}
-.card{border:1px solid var(--line);border-radius:5px;padding:9px 11px;margin-bottom:8px;background:rgba(11,13,18,.85);position:relative}
-.card.doing{border-color:var(--edge);box-shadow:0 0 18px -8px rgba(255,42,61,.8)}
-.card.doing::before{content:"";position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid var(--red);border-left:2px solid var(--red);filter:drop-shadow(0 0 4px var(--red))}
-.card.blocked{border-color:var(--amber)}
-.card .ct{font-weight:700;font-size:13px;margin-bottom:4px;color:#fff}
-.card .cm{color:var(--muted);font-size:11px;display:flex;gap:10px;flex-wrap:wrap}
-.card .bk{color:var(--amber);font-size:12px;margin:5px 0;font-weight:600}
-.card .sp{font-size:11.5px;color:var(--soft);border-left:1px solid rgba(255,42,61,.35);padding-left:8px;margin:6px 0}
-.card .sp div{padding:1px 0}
-.card .sp i{color:var(--muted);font-style:normal;margin-right:8px}
-.card .nx{font-size:12px;margin:5px 0}
-.card .nx div::before{content:"▸ ";color:var(--red)}
-.card .cb{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.card .cb button{font-size:10px;padding:3px 8px;border-radius:4px;border:1px solid var(--line);background:none;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;font-weight:700}
-.card .cb button:hover{border-color:var(--red);color:#fff;box-shadow:var(--glow)}
-.nil{color:var(--muted);font-size:13px;padding:6px 0}
-.done{margin-top:18px}
-.done h2{font-size:11px;border-bottom:1px solid var(--edge);padding-bottom:5px;margin:0;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
-.done>div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
-.done i{color:var(--muted);font-style:normal}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0b0d12;color:#fff;border:1px solid var(--red);box-shadow:var(--glow);padding:10px 18px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
-.toast.show{opacity:1}
-::-webkit-scrollbar{width:9px}
-::-webkit-scrollbar-thumb{background:#2a1015;border-radius:9px;border:2px solid var(--bg)}
-::-webkit-scrollbar-thumb:hover{background:#5a1520}
+.foot{display:flex;align-items:center;gap:16px;padding:0 16px;height:44px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-shrink:0;white-space:nowrap;overflow:hidden}
+.foot span{display:flex;align-items:center;gap:6px}
+.foot a,.foot button{border:0;background:none;color:var(--muted);font-weight:600;padding:4px 8px;border-radius:8px}
+.foot a:hover,.foot button:hover{background:var(--hover);color:var(--ink)}
+.foot .stat{color:var(--dim)}
 
-header{flex-wrap:nowrap}header h1{flex-shrink:0}@media(max-width:480px){header h1{font-size:0!important}header h1::before{font-size:18px}}.modes{flex-shrink:0}header h1{white-space:nowrap}
-body.ov-off .over{display:none}
-.lead{margin:0;padding:8px max(2vw,14px);border-bottom:1px solid var(--line);font-size:13px;color:var(--soft);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
-.lead b{color:#fff}.lead .cut{color:var(--red)}.lead a{color:var(--ink);cursor:pointer;text-decoration:underline dotted var(--muted);text-underline-offset:3px}
-.lead a:hover{color:#fff}.lead .go{color:var(--red);font-weight:700;text-decoration:none}
-body.work .lead{display:none}
-.sum-card{display:grid;gap:10px;margin-top:10px}
-.sum-card .q{border-left:3px solid var(--line);padding:4px 0 4px 10px}
-.sum-card .q .w{font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin-bottom:2px}
-.sum-card .q .x2{white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.reply.clip{max-height:9.5em;overflow:hidden;position:relative;cursor:pointer}
-.reply.clip::after{content:"толығын ашу ▾";position:absolute;left:0;right:0;bottom:0;padding:18px 12px 4px;text-align:right;font-size:11px;color:var(--red);background:linear-gradient(transparent,#0b0d12 60%)}
-details.fold{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
-details.fold>summary{cursor:pointer;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-details.fold>summary:hover{color:#fff}
-details.fold>summary b{color:var(--soft)}
-#ovt[aria-pressed=false]{transform:none;color:var(--muted)}
-@media(max-width:1100px){main{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}}
-@media(max-width:900px){.over{grid-template-columns:minmax(0,1fr);gap:8px}.bars{height:34px}.cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-height:660px){.strip{display:none}.over{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){header{gap:8px}header h1 .full,.lbl{display:none}.modes button,.modes a{padding:5px 9px}}
-@media(max-width:760px){
- body{overflow:auto;height:auto;display:block}
- main{grid-template-columns:minmax(0,1fr)}
- .side{border-right:0}.list{overflow:visible}
- .detail{display:none;overflow:visible}
- body.has-sel .side{display:none}
- body.has-sel .detail{display:block}
- .back{display:inline-block;margin-bottom:14px}
- .figs{gap:14px;flex-wrap:wrap}.fig b{font-size:20px}.strip{display:none}
- .dh{grid-template-columns:minmax(0,1fr)}.dh .big{grid-row:auto}
+@media(max-width:820px){
+ .body{grid-template-columns:minmax(0,1fr)} .sside{display:none}
+ .wrap{padding:0}.box{border-radius:0;border:0}
+ body.pv-on .body{grid-template-columns:minmax(0,1fr)}
+ body.pv-on .list{display:none}
+ .pv{border-left:0}
+ .foot .hint{display:none}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body>
-<header>
-  <h1 class="x">Claude<span class="full"> сессиялары</span></h1>
-  <div class="modes" role="tablist">
-    <button class="on" data-m="sessions">Сессиялар</button>
-    <button data-m="work">Жұмыс<b id="wcount"></b></button>
-    <a href="/monitor">Жүйе</a>
-    <a href="/tokens">Токендер</a>
-  </div>
-  <div class="grow"></div>
-  <button class="ghost" id="ovt" title="Шолуды жасыру/көрсету (O)" aria-pressed="true">▾<span class="lbl"> Шолу</span></button>
-  <button class="ghost" id="refresh" title="Жаңарту (F5)">⟳<span class="lbl"> Жаңарту</span></button>
-</header>
-<p class="lead" id="lead"></p>
-<section class="over">
-  <div class="figs" id="figs"></div>
-  <div class="strip">
-    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
-      <h2 id="finding">Соңғы 30 күн</h2>
-      <div class="legend"><span><i style="background:var(--ok);box-shadow:0 0 6px var(--ok)"></i>аяқталған</span><span><i style="background:var(--red)"></i>үзілген</span></div>
+<body class="m-home">
+<nav class="nav" id="nav"></nav>
+<script src="/nav.js"></script>
+<script src="/ring.js"></script>
+
+<section class="home">
+  <div class="hw">
+    <div class="hcol"><div class="panel hp-cont"><h2>Жалғастыру<span class="grow"></span><small>↵ — біріншісі</small></h2><div class="hlist" id="h-cont"></div></div>
+      <div class="panel board"><h2>Хабарлар<span class="grow"></span><small id="b-n" title="Барлық Claude сессиялары келесі сұрауда оқиды"></small></h2>
+        <div class="blist" id="b-list"></div>
+        <form class="bform" id="b-form" autocomplete="off">
+          <textarea id="b-text" rows="1" placeholder="Claude сессияларына хабар…" spellcheck="false"></textarea>
+          <div class="brow"><select id="b-to" title="Кімге"><option value="all">Барлығына</option></select>
+            <label class="bpin" title="Алушы Claude ойланбай бірден орындайды"><input type="checkbox" id="b-task"> ⚡ тапсырма</label>
+            <label class="bpin" title="Кейін ашылатын сессиялар да көреді"><input type="checkbox" id="b-pin"> 📌</label>
+            <span class="grow"></span><button class="btn sm go" type="submit">Жіберу ↵</button></div>
+        </form></div></div>
+    <div class="core">
+      <svg viewBox="0 0 400 400" id="h-ring"></svg>
+      <div class="mid clockface"><div class="l" id="h-date"></div><div class="v num" id="h-clock"></div><div class="s" id="h-sub"></div></div>
+      <div id="h-sats"></div>
     </div>
-    <div class="bars" id="bars"></div>
-    <div class="axis num" id="axis"></div>
+    <div class="hcol">
+      <a class="panel" href="/monitor"><h2>Жүйе</h2><div id="h-sys"><div class="nil" style="padding:6px 0">…</div></div></a>
+      <a class="panel" href="/tokens"><h2>Токен, 7 күн<span class="grow"></span><small>output</small></h2><svg class="wave" id="h-wave" viewBox="0 0 300 90" preserveAspectRatio="none"></svg><div class="days" id="h-days"></div></a>
+    </div>
   </div>
+  <div class="hfoot">
+    <div class="hres" id="hres" hidden>
+      <div class="hres-h" id="hres-h"><span id="hres-n"></span><span class="grow"></span>
+        <button class="hx" data-h="all" title="Сессиялар бетінде ашу">Сессиялар бетінде ↗</button>
+        <button class="hx" data-h="fold" title="Жию / ашу">▾</button><button class="hx" data-h="close" title="Жабу (Esc)">✕</button></div>
+      <div class="hres-b" id="hres-b"></div>
+      <div class="hres-f"><span><kbd>↑↓</kbd> таңдау</span><span><kbd>→</kbd> ашу</span><span><kbd>←</kbd> жабу</span><span><kbd>↵</kbd> жалғастыру</span><span><kbd>Esc</kbd> тазалау</span></div>
+    </div>
+    <label class="hsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="hq" placeholder="Не жалғастырамыз?" autocomplete="off" spellcheck="false"><kbd>Alt+2</kbd></label></div>
 </section>
-<main>
-  <section class="side">
-    <div class="filters">
-      <input id="q" type="search" placeholder="Іздеу: тақырып, сұрау, жоба  ( / )" autocomplete="off">
-      <select id="proj"></select>
-      <div class="seg" id="seg">
-        <button class="on" data-f="all">Барлығы</button><button data-f="cut">Үзілген</button><button data-f="ok">Аяқталған</button>
-      </div>
-    </div>
+
+<div class="wrap"><div class="box">
+  <div class="sbar">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+    <input id="q" type="search" placeholder="Не жалғастырамыз?" autocomplete="off" spellcheck="false" autofocus>
+    <div class="aif" id="aif" title="Қай AI-дың сессиялары"></div>
+  </div>
+  <div class="body">
     <div class="list" id="list"></div>
-  </section>
-  <section class="detail" id="detail"><div class="empty">Сол жақтан сессияны таңдаңыз<br>↑ ↓ ауысу · Enter жалғастыру</div></section>
-</main>
-<section class="board" id="board" hidden></section>
-<div class="tip" id="tip"></div>
+    <div class="pv" id="pv" hidden></div>
+    <div class="sside"><div class="core"><svg viewBox="0 0 400 400" id="s-ring"></svg>
+      <div class="mid"><div class="l">Бүгін сессия</div><div class="v num" id="s-v">…</div><div class="s">соңғы 14 күн</div></div>
+      <div id="s-sats"></div></div></div>
+  </div>
+  <div class="foot">
+    <span class="hint"><kbd>↵</kbd> жалғастыру</span>
+    <span class="hint"><kbd>→</kbd> толығы</span>
+    <span class="hint"><kbd>Esc</kbd> артқа / басты</span>
+    <span class="grow"></span>
+    <span class="stat num" id="stat"></span>
+    <button id="refresh" title="Жаңарту">⟳</button>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 const MONTHS = ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
-const DAYS = ['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
-const TS = { doing: 'Жүріп жатыр', blocked: 'Тоқтап тұр', paused: 'Кейінге қалған', done: 'Бітті' };
+const TS = { doing: 'жүріп жатыр', blocked: 'тоқтап тұр', paused: 'кейінге қалған', done: 'бітті' };
+const IC = {
+  cut: '<path d="M7 4.5v15l13-7.5z"/>',
+  task: '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  ses: '<path d="M5 7h14M5 12h14M5 17h9"/>',
+  live: '<circle cx="12" cy="12" r="4"/>',
+};
 const $ = s => document.querySelector(s);
+const AIN = { claude: 'Claude', codex: 'Codex', cursor: 'Cursor' };
+const aiOf = s => s?.ai || 'claude';
+const aiTag = s => aiOf(s) === 'claude' ? '' : `<span class="ai ai-${aiOf(s)}">${AIN[aiOf(s)] || aiOf(s)}</span>`;
+let aiF = localStorage.getItem('lamo.ai') || 'all';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`\n]+)`/g, '<code>$1</code>');
 const pad = n => String(n).padStart(2, '0');
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-let all = [], shown = [], tasks = [], filter = 'all', selected = null, mode = 'sessions';
-let view = localStorage.getItem('view2') || 'sum';
-const convCache = {};
-
-function dayLabel(d) {
-  const t = new Date(); t.setHours(0,0,0,0);
+const M = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + ' млн' : n >= 1e3 ? Math.round(n / 1e3) + ' мың' : String(Math.round(n));
+function when(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), t = new Date(); t.setHours(0,0,0,0);
   const x = new Date(d); x.setHours(0,0,0,0);
   const diff = Math.round((t - x) / 864e5);
-  if (diff === 0) return 'Бүгін';
-  if (diff === 1) return 'Кеше';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== t.getFullYear() ? ' ' + d.getFullYear() : ''}`;
+  return diff === 0 ? hm(d) : diff === 1 ? 'кеше' : `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
 }
-const shortTime = iso => { if (!iso) return ''; const d = new Date(iso); return dayLabel(d) === 'Бүгін' ? hm(d) : `${dayLabel(d)}, ${hm(d)}`; };
-const fullDate = iso => { if (!iso) return '—'; const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${hm(d)}`; };
+const full = iso => { if (!iso) return '—'; const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${hm(d)}`; };
 
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+let sessions = [], tasks = [], items = [], cur = 0, pvKey = null, tokToday = null, tokDays = null, mode = 'home', homeFirst = null;
+const byId = id => sessions.find(s => s.id === id);
+const isLive = s => s.end && Date.now() - new Date(s.end) < 180e3;   // соңғы 3 минутта жазылған — терминалы ашық
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2000); }
 async function post(url, body) {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Claude-Sessions': '1' }, body: JSON.stringify(body || {}) });
   return r.json();
 }
-
-/* ---------- overview: key figures + 30-day strip ---------- */
-function overview() {
-  const today = dkey(new Date());
-  const todayN = all.filter(s => s.end && dkey(new Date(s.end)) === today).length;
-  const cut = all.filter(s => !s.finished).length;
-  const open = tasks.filter(t => t.status !== 'done').length;
-  const todayList = all.filter(s => s.end && dkey(new Date(s.end)) === today);
-  const lastCut = todayList.find(s => !s.finished) || all.find(s => !s.finished);
-  const doing = tasks.filter(t => t.status === 'doing' || t.status === 'blocked');
-  $('#lead').innerHTML = `<span>Бүгін <b>${todayN}</b> сессия</span>` +
-    (lastCut ? `<span>· <span class="cut">⚠ үзілген:</span> <a data-open="${lastCut.id}">${esc(lastCut.title)}</a> <a class="go" data-resume="${lastCut.id}">▶ жалғастыру</a></span>` : '<span>· үзілген жоқ</span>') +
-    (doing.length ? `<span>· <a data-mode="work"><b>${doing.length}</b> ашық тапсырма</a> — ${esc(doing[0].title)}</span>` : '');
-  $('#figs').innerHTML = [[todayN, 'бүгін'], [open, 'ашық тапсырма', open > 0], [cut, 'үзілген', cut > 0], [all.length, 'барлығы']]
-    .map(([n, l, a]) => `<div class="fig ${a ? 'alert' : ''}"><b class="x num">${n}</b><span>${l}</span></div>`).join('');
-  const days = [];
-  for (let i = 29; i >= 0; i--) { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - i); days.push({ d, k: dkey(d), ok: 0, cut: 0 }); }
-  const byKey = Object.fromEntries(days.map(x => [x.k, x]));
-  for (const s of all) { const x = byKey[dkey(new Date(s.end || s.start))]; if (x) s.finished ? x.ok++ : x.cut++; }
-  const max = Math.max(1, ...days.map(x => x.ok + x.cut));
-  const total = days.reduce((a, x) => a + x.ok + x.cut, 0);
-  const peak = days.reduce((a, x) => (x.ok + x.cut > a.ok + a.cut ? x : a), days[0]);
-  $('#finding').textContent = total
-    ? `Соңғы 30 күнде ${total} сессия, ең көбі ${peak.d.getDate()} ${MONTHS[peak.d.getMonth()]} (${peak.ok + peak.cut})`
-    : 'Соңғы 30 күнде сессия жоқ';
-  const h = v => `calc(${(v / max) * 100}% - 2px)`;
-  $('#bars').innerHTML = days.map(x => `<div class="bar ${x.k === today ? 'today' : ''}" data-k="${x.k}"
-    data-tip="${x.d.getDate()} ${MONTHS[x.d.getMonth()]}, ${DAYS[x.d.getDay()]} · ${x.ok + x.cut} сессия${x.cut ? `, ${x.cut} үзілген` : ''}">
-    ${x.ok ? `<i class="ok" style="height:${h(x.ok)}"></i>` : ''}${x.cut ? `<i class="cut" style="height:${h(x.cut)}"></i>` : ''}</div>`).join('');
-  const f = d => `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}`;
-  $('#axis').innerHTML = `<span>${f(days[0].d)}</span><span>${f(days[15].d)}</span><span>бүгін</span>`;
+/* Жалғастыру: әдепкі — жаңа сессия + Lamo қорытындысы (ескі чат жүктелмейді, токен үнемделеді); full — бүкіл тарихымен */
+async function resumeId(id, full = false) {
+  if (!id) return toast('Бұл тапсырманың сессиясы жоқ');
+  toast((await post('/api/resume', { id, full })).ok ? (full ? 'Толық тарихымен ашылып жатыр…' : 'Lamo қорытындысымен ашылып жатыр…') : 'Ашылмады');
 }
-const tip = $('#tip');
-$('#bars').addEventListener('mousemove', e => {
-  const b = e.target.closest('.bar'); if (!b) { tip.style.opacity = 0; return; }
-  tip.textContent = b.dataset.tip; tip.style.opacity = 1;
-  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 12)) + 'px'; tip.style.top = (e.clientY - 38) + 'px';
-});
-$('#bars').addEventListener('mouseleave', () => { tip.style.opacity = 0; });
-$('#bars').addEventListener('click', e => {
-  const b = e.target.closest('.bar'); if (!b) return;
-  const label = dayLabel(new Date(b.dataset.k + 'T12:00:00'));
-  setMode('sessions');
-  [...document.querySelectorAll('.day')].find(x => x.dataset.l === label)?.scrollIntoView({ block: 'start' });
-});
-
-/* ---------- list ---------- */
-async function load() {
-  all = (await fetch('/api/sessions').then(r => r.json())).sessions;
-  const projects = [...new Set(all.map(s => s.project).filter(Boolean))].sort();
-  const cur = $('#proj').value;
-  $('#proj').innerHTML = `<option value="">Барлық жобалар</option><option value="-">Жобасыз</option>` + projects.map(p => `<option>${esc(p)}</option>`).join('');
-  $('#proj').value = cur;
-  overview(); render();
-  if (!selected && shown.length && innerWidth > 760 && mode === 'sessions') select(shown[0].id);
+/* чат контекс көлемі: 100k+ сары, 150k+ қызыл; 60+ мин бос тұрса — кэш суыған (❄) */
+function ctxInfo(s) {
+  const c = s?.ctx; if (!c || !c.tokens) return null;
+  const k = Math.round(c.tokens / 1000), cold = c.time && Date.now() - new Date(c.time) > 3600e3 && c.tokens >= 50e3;
+  return { k, cold, lvl: c.tokens >= 150e3 ? 'hot' : c.tokens >= 100e3 ? 'warn' : '' };
 }
+function ctxBadge(s) {
+  const i = ctxInfo(s); if (!i) return '';
+  return `<span class="ctxb ${i.lvl}" title="Чат контексі ~${i.k}k токен${i.cold ? ' · кэш суыған: қайта жазсаң толық бағамен оқылады' : ''}${i.lvl ? ' · жаңа сессияға көшкен арзан' : ''}">${i.cold ? '❄ ' : ''}${i.k}k</span>`;
+}
+const sidOf = x => x.kind === 'task' ? (x.task.known_sessions || []).slice(-1)[0] : x.id;
 
-function render() {
-  const q = $('#q').value.trim().toLowerCase(), p = $('#proj').value;
-  shown = all.filter(s => (filter === 'all' || (filter === 'cut' ? !s.finished : s.finished)) &&
-    (!p || (p === '-' ? !s.project : s.project === p)) && (!q || q.split(/\s+/).every(w => s.search.includes(w))));
+/* ---------- тізім ---------- */
+function hl(text, words) {
+  let h = esc(text);
+  for (const w of words) if (w.length > 1) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`);
+  return h;
+}
+function sesItem(s, icon) {
+  const live = isLive(s);
+  return { kind: 'ses', id: s.id, key: 's' + s.id, title: s.title, icon: live ? 'live' : icon,
+    sub: `${live ? '<span style="color:var(--ice);text-shadow:0 0 8px var(--primary)">қазір ашық</span>' : `<i class="dot ${s.finished ? 'ok' : 'cut'}"></i>`}${aiTag(s)}${s.project ? `<span>${esc(s.project)}</span>` : ''}`,
+    time: when(s.end) + ctxBadge(s) };
+}
+function taskItem(t) {
+  return { kind: 'task', id: t.id, key: 't' + t.id, title: t.title, icon: 'task', task: t,
+    sub: `${t.status === 'blocked' ? '<span class="w">тоқтап тұр</span>' : `<span>${TS[t.status]}</span>`}${(t.next || [])[0] ? `<span>→ ${esc(t.next[0])}</span>` : t.project ? `<span>${esc(t.project)}</span>` : ''}`,
+    time: when(t.updated) };
+}
+function search(words, max = 80) {
+  const tm = tasks.filter(t => words.every(w => `${t.title} ${t.project || ''} ${(t.next || []).join(' ')}`.toLowerCase().includes(w)));
+  const sm = vis().filter(s => words.every(w => s.search.includes(w))).slice(0, max);
+  return [['Тапсырмалар', tm.filter(t => t.status !== 'done').map(taskItem)],
+    ['Сессиялар', sm.map(s => sesItem(s, s.finished ? 'ses' : 'cut'))],
+    ['Біткен тапсырмалар', tm.filter(t => t.status === 'done').slice(0, 8).map(taskItem)]];
+}
+const vis = () => aiF === 'all' ? sessions : sessions.filter(s => aiOf(s) === aiF);
+function aiBar() {
+  const n = {}; for (const s of sessions) n[aiOf(s)] = (n[aiOf(s)] || 0) + 1;
+  const keys = Object.keys(AIN).filter(k => n[k]);
+  if (keys.length < 2 && aiF === 'all') { $('#aif').innerHTML = ''; return; }
+  $('#aif').innerHTML = [['all', 'Барлығы', sessions.length], ...keys.map(k => [k, AIN[k], n[k]])]
+    .map(([k, l, c]) => `<button class="${aiF === k ? 'on' : ''}" data-ai="${k}">${l} <i class="num">${c}</i></button>`).join('');
+}
+function build() {
+  const q = $('#q').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
   const groups = [];
-  for (const s of shown) {
-    const d = new Date(s.end || s.start), l = dayLabel(d);
-    if (!groups.length || groups[groups.length - 1].l !== l) groups.push({ l, d, items: [] });
-    groups[groups.length - 1].items.push(s);
-  }
-  $('#list').innerHTML = groups.map(g => `<div class="day" data-l="${esc(g.l)}"><b>${esc(g.l)}</b><span>${DAYS[g.d.getDay()]} · ${g.items.length}</span></div>` +
-    g.items.map(s => `<div class="row ${s.id === selected ? 'sel' : ''}" data-id="${s.id}">
-      <div class="t x num">${hm(new Date(s.end || s.start))}</div>
-      <div class="ti">${esc(s.title)}</div>
-      <div class="m"><span class="st ${s.finished ? 'ok' : 'cut'}">${s.finished ? '✓ аяқталған' : '⚠ үзілген'}</span>
-        ${s.project ? `<span class="pj">${esc(s.project)}</span>` : ''}<span>${s.turns} сұрау</span>${s.files ? `<span>${s.files} файл</span>` : ''}</div>
-    </div>`).join('')).join('') || `<div class="empty" style="height:200px">Ештеңе табылмады</div>`;
-}
-
-/* ---------- detail ---------- */
-async function select(id, scroll) {
-  selected = id; document.body.classList.add('has-sel');
-  document.querySelectorAll('.row').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
-  if (scroll) document.querySelector(`.row[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
-  const e = await fetch('/api/session/' + id).then(r => r.ok ? r.json() : null);
-  if (!e || selected !== id) return;
-  const prompts = e.prompts || [], LIMIT = 30;
-  const isCont = t => /^This session is being continued|^<(system|command|local)-/.test(t || '');
-  const goal = prompts.find(p => !isCont(p.text)), lastP = [...prompts].reverse().find(p => !isCont(p.text));
-  const ph = list => list.map(p => `<div class="pr"><div class="t num">${p.time ? hm(new Date(p.time)) : ''}</div><div class="x2">${esc(p.text)}</div></div>`).join('');
-  const end = new Date(e.end || e.start);
-  $('#detail').innerHTML = `
-    <button class="ghost back" id="back">← Тізім</button>
-    <div class="dh">
-      <div class="big x num">${hm(end)}</div>
-      <h2 class="x">${esc(e.title || 'Атаусыз сессия')}</h2>
-      <div class="m"><span class="st ${e.finished ? 'ok' : 'cut'}">${e.finished ? '✓ Аяқталған' : '⚠ Ортада үзілген'}</span>
-        ${e.project ? `<span class="pj">${esc(e.project)}</span>` : ''}<span class="num">${fullDate(e.start)} → ${fullDate(e.end)}</span><span>${prompts.length} сұрау</span></div>
-      <div class="m"><code>${esc(e.cwd)}</code></div>
-    </div>
-    <div class="acts">
-      <button class="btn go" id="a-resume">▶ Жалғастыру</button>
-      <button class="btn" id="a-note" ${e.note ? '' : 'disabled title="Obsidian жазбасы жоқ"'}>Obsidian</button>
-      <button class="btn" id="a-folder">Папка</button>
-      <button class="btn" id="a-copy">ID көшіру</button>
-    </div>
-    <div class="tabs"><button data-v="sum" class="${view === 'sum' ? 'on' : ''}">Қысқаша</button><button data-v="conv" class="${view === 'conv' ? 'on' : ''}">Толық әңгіме</button></div>
-    <div id="v-sum" ${view === 'sum' ? '' : 'hidden'}>
-      <div class="sum-card">
-        ${goal ? `<div class="q"><div class="w">Неден басталды${prompts.some(p => isCont(p.text)) ? ' · үзілгеннен кейін жалғасқан' : ''}</div><div class="x2">${esc(goal.text)}</div></div>` : ''}
-        ${lastP && lastP !== goal ? `<div class="q" style="border-color:var(--red)"><div class="w">Соңғы сұрау · ${lastP.time ? hm(new Date(lastP.time)) : ''}</div><div class="x2">${esc(lastP.text)}</div></div>` : ''}
-      </div>
-      <h3>Нәтиже — Claude-тың соңғы жауабы</h3><div class="reply clip" id="reply">${esc(e.last_reply || '—')}</div>
-      <details class="fold"><summary>Барлық сұраулар <b>${prompts.length}</b></summary>
-        ${prompts.length > LIMIT ? `<button class="more" id="more">↑ Алдыңғы ${prompts.length - LIMIT} сұрау</button>` : ''}
-        <div id="prompts">${ph(prompts.slice(-LIMIT))}</div></details>
-      ${e.files?.length ? `<details class="fold"><summary>Өзгерген файлдар <b>${e.files.length}</b></summary><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div></details>` : ''}
-    </div>
-    <div id="v-conv" ${view === 'conv' ? '' : 'hidden'}><div class="empty" style="height:120px">Жүктелуде…</div></div>`;
-  $('#back').onclick = () => document.body.classList.remove('has-sel');
-  $('#a-resume').onclick = resumeSel;
-  $('#a-note').onclick = async () => toast((await post('/api/open-note', { id })).ok ? 'Obsidian ашылды' : 'Жазба табылмады');
-  $('#a-folder').onclick = async () => toast((await post('/api/open-folder', { id })).ok ? 'Папка ашылды' : 'Папка жоқ');
-  $('#a-copy').onclick = () => navigator.clipboard.writeText(id).then(() => toast('ID көшірілді'));
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.v, id));
-  const rp = $('#reply'); if (rp) { if (rp.scrollHeight <= rp.clientHeight + 4) rp.classList.remove('clip'); rp.onclick = () => rp.classList.remove('clip'); }
-  const more = $('#more'); if (more) more.onclick = () => { $('#prompts').innerHTML = ph(prompts); more.remove(); };
-  if (view === 'conv') loadConversation(id);
-  $('#detail').scrollTop = 0;
-}
-
-function setView(v, id) {
-  view = v; localStorage.setItem('view2', v);
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.v === v));
-  $('#v-sum').hidden = v !== 'sum'; $('#v-conv').hidden = v !== 'conv';
-  if (v === 'conv') loadConversation(id);
-}
-
-async function loadConversation(id) {
-  const box = $('#v-conv'); if (!box || box.dataset.id === id) return; box.dataset.id = id;
-  const c = convCache[id] || await fetch(`/api/session/${id}/conversation`).then(r => r.ok ? r.json() : null);
-  if (!c || selected !== id) return; convCache[id] = c;
-  const items = c.items, nTools = items.filter(x => x.k === 'tool').length, hide = localStorage.getItem('tools') === '0';
-  let h = `<div class="ch"><span class="num">${items.length} жазба · ${nTools} құрал</span><label><input type="checkbox" id="st" ${hide ? '' : 'checked'}> құралдарды көрсету</label></div>`;
-  if (c.truncated) h += `<div class="ch" style="color:var(--amber)">Өте ұзын сессия: соңғы ${items.length} жазба (барлығы ${c.total}).</div>`;
-  for (let i = 0; i < items.length;) {
-    const x = items[i], t = x.time ? hm(new Date(x.time)) : '';
-    if (x.k === 'user' || x.k === 'assistant') {
-      h += `<div class="msg ${x.k === 'user' ? 'u' : 'a'}"><div class="w">${x.k === 'user' ? 'Сіз' : 'Claude'}<span class="num">${t}</span></div><div class="b">${esc(x.text)}</div></div>`; i++;
-    } else {
-      let g = '';
-      while (i < items.length && (items[i].k === 'tool' || items[i].k === 'result')) {
-        const y = items[i++];
-        g += y.k === 'tool' ? `<div class="tc"><b>${esc(y.name)}</b> <span>${esc(y.text)}</span></div>`
-          : `<details class="tr ${y.error ? 'err' : ''}"><summary>${y.error ? 'қате' : 'нәтиже'} · ${y.text.length} таңба</summary><pre>${esc(y.text)}</pre></details>`;
-      }
-      h += `<div class="tools">${g}</div>`;
+  aiBar();
+  if (!words.length) {
+    const week = Date.now() - 7 * 864e5;
+    const cut = vis().filter(s => !s.finished && !isLive(s) && new Date(s.end || s.start) > week).slice(0, 6);
+    const open = tasks.filter(t => t.status !== 'done');
+    const shown = new Set(cut.map(s => s.id));
+    groups.push(['Үзілген', cut.map(s => sesItem(s, 'cut'))]);
+    groups.push(['Тапсырмалар', open.map(taskItem)]);
+    groups.push(['Соңғы', vis().filter(s => !shown.has(s.id)).slice(0, 25).map(s => sesItem(s, 'ses'))]);
+  } else groups.push(...search(words));
+  items = [];
+  let h = '';
+  for (const [name, list] of groups) {
+    if (!list.length) continue;
+    h += `<div class="grp"><span>${name}</span><span class="num">${list.length}</span></div>`;
+    for (const x of list) {
+      x.i = items.length; items.push(x);
+      h += `<div class="it" data-i="${x.i}"><div class="ic"><svg viewBox="0 0 24 24">${IC[x.icon]}</svg></div>
+        <div class="ib"><div class="t">${hl(x.title, words)}</div><div class="s">${x.sub}</div></div>
+        <span class="tm num">${x.time}</span><span class="go">жалғастыру <kbd>↵</kbd></span></div>`;
     }
   }
-  box.innerHTML = h; box.classList.toggle('notools', hide);
-  $('#st').onchange = ev => { localStorage.setItem('tools', ev.target.checked ? '1' : '0'); box.classList.toggle('notools', !ev.target.checked); };
+  $('#list').innerHTML = h || `<div class="nil">Ештеңе табылмады</div>`;
+  const keep = items.findIndex(x => x.key === pvKey);
+  setCur(keep >= 0 ? keep : Math.min(cur, items.length - 1), false);
+}
+function setCur(i, scroll = true) {
+  if (!items.length) { cur = 0; return; }
+  cur = Math.max(0, Math.min(items.length - 1, i));
+  document.querySelectorAll('.it').forEach(el => el.classList.toggle('cur', +el.dataset.i === cur));
+  if (scroll) document.querySelector(`.it[data-i="${cur}"]`)?.scrollIntoView({ block: 'nearest' });
+  if (document.body.classList.contains('pv-on') && items[cur].key !== pvKey) preview(items[cur]);
 }
 
-async function resumeSel() { if (!selected) return; toast((await post('/api/resume', { id: selected })).ok ? 'Терминалда ашылып жатыр…' : 'Ашылмады'); }
-
-/* ---------- work board ---------- */
-async function loadTasks() {
-  tasks = (await fetch('/api/tasks').then(r => r.json())).tasks;
-  const open = tasks.filter(t => t.status !== 'done').length;
-  $('#wcount').textContent = open ? ` ${open}` : '';
-  if (all.length) overview();
-  if (mode === 'work') renderBoard();
-}
-function card(t) {
-  const sess = (t.known_sessions || []).slice(-1)[0], steps = (t.steps || []).slice(-1), older = (t.steps || []).slice(-6, -1).reverse();
-  return `<div class="card ${t.status}">
-    <div class="ct">${esc(t.title)}</div>
-    <div class="cm">${t.project ? `<span class="pj">${esc(t.project)}</span>` : ''}<span class="num">${shortTime(t.updated)}</span><span>#${esc(t.id)}</span></div>
-    ${t.blocker ? `<div class="bk">⛔ ${esc(t.blocker)}</div>` : ''}
-    ${steps.length ? `<div class="sp">${steps.map(x => `<div><i class="num">${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div>` : ''}
-    ${older.length ? `<details class="fold" style="margin-top:4px;padding-top:4px"><summary>Алдыңғы қадамдар <b>${older.length}</b></summary><div class="sp">${older.map(x => `<div><i class="num">${shortTime(x.time)}</i>${esc(x.text)}</div>`).join('')}</div></details>` : ''}
-    ${(t.next || []).length ? `<div class="nx">${t.next.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
-    <div class="cb">
-      ${sess ? `<button data-act="session" data-s="${sess}">Сессия</button><button data-act="resume" data-s="${sess}">▶ Жалғастыру</button>` : ''}
-      ${t.status !== 'done' ? `<button data-act="done" data-id="${esc(t.id)}">✓ Бітті</button>` : ''}
-      ${t.status === 'doing' ? `<button data-act="paused" data-id="${esc(t.id)}">Кейінге</button>` : ''}
-      ${t.status !== 'doing' && t.status !== 'done' ? `<button data-act="doing" data-id="${esc(t.id)}">Қайта бастау</button>` : ''}
-    </div></div>`;
-}
-function renderBoard() {
-  const col = st => { const l = tasks.filter(t => t.status === st);
-    return `<div class="col"><h2><span>${TS[st]}</span><b class="x num">${l.length}</b></h2>${l.map(card).join('') || '<div class="nil">жоқ</div>'}</div>`; };
-  const doneAll = tasks.filter(t => t.status === 'done'), done = doneAll.slice(0, 6), doneMore = doneAll.slice(6, 40);
-  const drow = t => `<div><i class="num">${shortTime(t.updated)}</i><span><b>${esc(t.title)}</b>${t.project ? ` · <span class="pj">${esc(t.project)}</span>` : ''}${t.summary ? ` — ${esc(t.summary)}` : ''}</span></div>`;
-  $('#board').innerHTML = `<div class="cols">${col('doing')}${col('blocked')}${col('paused')}</div>
-    <div class="done"><h2>Жақында біткен</h2>${done.map(drow).join('') || '<div class="nil">жоқ</div>'}${doneMore.length ? `<details class="fold"><summary>Тағы <b>${doneMore.length}</b></summary>${doneMore.map(drow).join('')}</details>` : ''}</div>`;
-}
-function setMode(m) {
-  mode = m;
-  document.querySelectorAll('.modes button').forEach(x => x.classList.toggle('on', x.dataset.m === m));
-  document.body.classList.toggle('work', m === 'work'); $('#board').hidden = m !== 'work';
-  if (m === 'work') renderBoard();
-}
-$('#board').addEventListener('click', async ev => {
-  const b = ev.target.closest('button[data-act]'); if (!b) return; const act = b.dataset.act;
-  if (act === 'session') { setMode('sessions'); $('#q').value = ''; render(); select(b.dataset.s, true); return; }
-  if (act === 'resume') { toast((await post('/api/resume', { id: b.dataset.s })).ok ? 'Терминалда ашылып жатыр…' : 'Ашылмады'); return; }
-  if ((await post('/api/task-status', { id: b.dataset.id, status: act })).ok) { toast(TS[act]); loadTasks(); }
-});
-
-/* ---------- events ---------- */
-document.querySelectorAll('.modes button').forEach(x => x.onclick = () => setMode(x.dataset.m));
-if (location.hash === '#work') setMode('work');
-$('#list').addEventListener('click', ev => { const r = ev.target.closest('.row'); if (r) select(r.dataset.id); });
-$('#q').addEventListener('input', render);
-$('#lead').addEventListener('click', async ev => {
-  const a = ev.target.closest('a'); if (!a) return;
-  if (a.dataset.mode) setMode(a.dataset.mode);
-  else if (a.dataset.open) { setMode('sessions'); $('#q').value = ''; filter = 'all'; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); render(); select(a.dataset.open, true); }
-  else if (a.dataset.resume) toast((await post('/api/resume', { id: a.dataset.resume })).ok ? 'Терминалда ашылып жатыр…' : 'Ашылмады');
-});
-$('#proj').addEventListener('change', render);
-$('#seg').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return;
-  document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); filter = b.dataset.f; render(); });
-$('#refresh').onclick = async () => { toast('Жаңартылып жатыр…'); await post('/api/refresh'); await load(); await loadTasks(); toast('Жаңартылды'); };
-const setOv = on => { document.body.classList.toggle('ov-off', !on); $('#ovt').setAttribute('aria-pressed', on); $('#ovt').firstChild.textContent = on ? '▾' : '▸'; localStorage.setItem('ov2', on ? '1' : '0'); };
-setOv(localStorage.getItem('ov2') === '1');
-$('#ovt').onclick = () => setOv(document.body.classList.contains('ov-off'));
-document.addEventListener('keydown', ev => {
-  const typing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName);
-  if ((ev.key === '/' && !typing) || (ev.key === 'k' && (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); setMode('sessions'); $('#q').focus(); $('#q').select(); return; }
-  if (ev.key === 'Escape') {
-    if (document.activeElement === $('#q')) { if ($('#q').value) { $('#q').value = ''; render(); } else $('#q').blur(); return; }
-    if (document.body.classList.contains('has-sel') && innerWidth <= 760) { document.body.classList.remove('has-sel'); return; }
+/* ---------- толығы (оң жақ панель) ---------- */
+function closePv() { document.body.classList.remove('pv-on'); $('#pv').hidden = true; pvKey = null; }
+async function preview(x) {
+  pvKey = x.key; document.body.classList.add('pv-on'); $('#pv').hidden = false;
+  const box = $('#pv');
+  if (x.kind === 'task') {
+    const t = x.task, sid = sidOf(x);
+    box.innerHTML = `<h2>${esc(t.title)}</h2>
+      <div class="m"><span>${TS[t.status]}</span>${t.project ? `<span>${esc(t.project)}</span>` : ''}<span class="num">${full(t.updated)}</span></div>
+      ${t.blocker ? `<div class="bk">⛔ ${esc(t.blocker)}</div>` : ''}
+      <div class="acts">
+        <button class="btn go" data-act="resume" ${sid ? '' : 'disabled'}>▶ Жалғастыру</button>
+        ${t.status !== 'done' ? '<button class="btn" data-act="done">✓ Бітті</button>' : ''}
+        ${t.status === 'doing' ? '<button class="btn" data-act="paused">Кейінге</button>' : ''}
+        ${t.status !== 'doing' && t.status !== 'done' ? '<button class="btn" data-act="doing">Бастау</button>' : ''}
+        ${sid ? '<button class="btn" data-act="ses">Сессиясы</button>' : ''}
+      </div>
+      ${(t.next || []).length ? `<div class="lbl">Келесі</div><div class="nx">${t.next.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
+      ${(t.steps || []).length ? `<div class="lbl">Қадамдар</div><div class="steps">${t.steps.slice(-8).reverse().map(s => `<div><i class="num">${when(s.time)}</i><span>${esc(s.text)}</span></div>`).join('')}</div>` : ''}`;
+    box.onclick = async ev => {
+      const a = ev.target.closest('[data-act]')?.dataset.act; if (!a) return;
+      if (a === 'resume') return resumeId(sid);
+      if (a === 'ses') { $('#q').value = ''; pvKey = 's' + sid; build(); const s = byId(sid); if (s) preview(items.find(y => y.key === pvKey) || sesItem(s, 'ses')); return; }
+      if ((await post('/api/task-status', { id: t.id, status: a })).ok) { toast(TS[a]); await loadTasks(); }
+    };
+    return;
   }
-  if (!typing && (ev.key === 'o' || ev.key === 'щ')) { setOv(document.body.classList.contains('ov-off')); return; }
-  if (!typing && ev.key === '1') { setMode('sessions'); return; }
-  if (!typing && ev.key === '2') { setMode('work'); return; }
-  if (!typing && ev.key === '3') { location.href = '/monitor'; return; }
-  if (!typing && ev.key === '4') { location.href = '/tokens'; return; }
-  if (mode !== 'sessions') return;
-  if (document.activeElement === $('#q') && !['ArrowDown', 'ArrowUp', 'Enter'].includes(ev.key)) return;
-  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-    ev.preventDefault(); const i = shown.findIndex(s => s.id === selected);
-    const n = shown[Math.max(0, Math.min(shown.length - 1, i + (ev.key === 'ArrowDown' ? 1 : -1)))]; if (n) select(n.id, true);
-  } else if (ev.key === 'Enter' && selected) resumeSel();
+  box.innerHTML = `<div class="nil">…</div>`;
+  const e = await fetch('/api/session/' + x.id).then(r => r.ok ? r.json() : null);
+  if (!e || pvKey !== x.key) return;
+  const prompts = e.prompts || [];
+  const isCont = t => /^This session is being continued|^<(system|command|local)-/.test(t || '');
+  const goal = prompts.find(p => !isCont(p.text)), lastP = [...prompts].reverse().find(p => !isCont(p.text));
+  const ai = aiOf(e), AI = AIN[ai] || ai;
+  box.innerHTML = `<h2>${esc(e.title || 'Атаусыз сессия')}</h2>
+    <div class="m"><i class="dot ${e.finished ? 'ok' : 'cut'}"></i><span>${e.finished ? 'аяқталған' : 'үзілген'}</span><span class="ai ai-${ai}">${AI}</span>${e.project ? `<span title="${esc(e.cwd)}">${esc(e.project)}</span>` : ''}<span class="num">${full(e.start)} → ${hm(new Date(e.end || e.start))}</span></div>
+    ${(() => { const i = ctxInfo(byId(x.id)); if (!i) return ''; const pct = Math.min(100, i.k / 2);
+      return `<div class="ctxw ${i.lvl}"><div class="r"><span>Чат көлемі: <b class="num">~${i.k}k</b> токен${i.cold ? ' · ❄ кэш суыған' : ''}</span><span class="grow"></span>
+        ${i.lvl || i.cold ? '<button class="btn sm go" data-act="resume">⇢ Жаңа сессияға көшу</button>' : ''}</div><div class="tr"><i style="width:${pct}%"></i></div>
+        <span>${i.lvl === 'hot' ? 'Ұзын чат: әр хабар бүкіл контексті қайта оқиды. Көшсең, жаңа чат тек Lamo қорытындысын (~2,5 мың таңба) алады.' : i.cold ? 'Чат ұзақ бос тұрды — оған қайта жазу бүкіл контексті толық бағамен оқиды. Жаңа сессия арзанырақ.' : i.lvl ? 'Чат ұзарып келеді — жұмыс біткен соң жаңа сессияға көшкен дұрыс.' : 'Қалыпты.'}</span></div>`; })()}
+    <div class="acts">
+      ${ai === 'claude' ? `<button class="btn go" data-act="resume" title="Жаңа сессия, Lamo қорытындысымен — ескі чат жүктелмейді, токен үнемделеді">▶ Жалғастыру</button>
+      <button class="btn" data-act="resume-full" title="claude --resume: бүкіл чат тарихы қайта жүктеледі (көп токен)">Толық тарихпен</button>`
+      : `<button class="btn go" data-act="resume" title="${ai === 'codex' ? 'codex resume — сол сессияны Codex-те жалғастыру' : 'Cursor-ды сол жоба папкасында ашу'}">▶ ${AI}-да ашу</button>`}
+      <button class="btn" data-act="note" ${e.note ? '' : 'disabled'}>Жазба</button>
+      <button class="btn" data-act="folder">Папка</button>
+      <button class="btn" data-act="copy">ID көшіру</button>
+      <button class="btn" data-act="share" title="Соңғы жауабын хабар тақтасына салу — басқа Claude сессиялары оқиды">↗ Тақтаға</button>
+    </div>
+    ${goal ? `<div class="lbl">Басы</div><div class="q">${esc(goal.text)}</div>` : ''}
+    ${lastP && lastP !== goal ? `<div class="lbl">Соңғы сұрау</div><div class="q">${esc(lastP.text)}</div>` : ''}
+    <div class="lbl">Жауап</div><div class="reply">${md(e.last_reply || '—')}</div>
+    <details class="fold" id="conv"><summary>Толық әңгіме</summary><div id="convb"></div></details>
+    <details class="fold"><summary>Сұраулар <b>${prompts.length}</b></summary>${prompts.slice(-40).map(p => `<div class="pr"><div class="t2 num">${p.time ? hm(new Date(p.time)) : ''}</div><div class="x2">${esc(p.text)}</div></div>`).join('')}</details>
+    ${e.files?.length ? `<details class="fold"><summary>Файлдар <b>${e.files.length}</b></summary><div class="files">${e.files.map(f => `<code>${esc(f)}</code>`).join('')}</div></details>` : ''}`;
+  box.scrollTop = 0;
+  box.onclick = async ev => {
+    const a = ev.target.closest('[data-act]')?.dataset.act; if (!a) return;
+    if (a === 'resume') resumeId(x.id);
+    if (a === 'resume-full') resumeId(x.id, true);
+    if (a === 'note') { const r = await post('/api/open-note', { id: x.id }); r.url ? location.href = r.url : toast('Жазба жоқ'); }
+    if (a === 'folder') toast((await post('/api/open-folder', { id: x.id })).ok ? 'Папка ашылды' : 'Папка жоқ');
+    if (a === 'copy') navigator.clipboard.writeText(x.id).then(() => toast('ID көшірілді'));
+    if (a === 'share') { const r = await post('/api/board/share', { id: x.id }); toast(r.ok ? 'Тақтаға салынды — басқа сессиялар оқиды' : (r.error || 'Салынбады')); loadBoard(); }
+  };
+  $('#conv').addEventListener('toggle', async () => {
+    if (!$('#conv').open || $('#convb').dataset.done) return; $('#convb').dataset.done = 1;
+    const c = await fetch(`/api/session/${x.id}/conversation`).then(r => r.ok ? r.json() : null);
+    if (!c) return;
+    $('#convb').innerHTML = c.items.filter(i => i.k === 'user' || i.k === 'assistant').slice(-200).map(i =>
+      `<div class="msg ${i.k === 'user' ? 'u' : 'a'}"><div class="w num">${i.k === 'user' ? 'Сіз' : AI} · ${i.time ? hm(new Date(i.time)) : ''}</div><div class="b">${i.k === 'user' ? esc(i.text) : md(i.text)}</div></div>`).join('');
+  });
+}
+
+/* ---------- деректер ---------- */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('#aif [data-ai]'); if (!b) return;
+  aiF = b.dataset.ai; localStorage.setItem('lamo.ai', aiF); build();
 });
-let last = Date.now();
-addEventListener('focus', async () => { if (Date.now() - last < 15000) return; last = Date.now(); await post('/api/refresh'); await load(); await loadTasks(); });
-setInterval(loadTasks, 20000);
-load().then(loadTasks);
+async function loadSessions() { sessions = (await fetch('/api/sessions').then(r => r.json())).sessions; }
+async function loadTasks() { tasks = (await fetch('/api/tasks').then(r => r.json())).tasks; build(); stat(); renderHome(); }
+
+/* ---------- басты бет ---------- */
+const DAYS = ['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
+const PLAYI = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
+/* өзек: ортақ LamoRing сақиналары + сағат шкаласы (60 бөлік), минут доғасы, секунд нүктесі; ортасында сағат */
+function ring() {
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const big = i % 5 === 0, [x1, y1] = LamoRing.pt(big ? 150 : 155, i * 6 - 90), [x2, y2] = LamoRing.pt(162, i * 6 - 90);
+    ticks += `<line data-i="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff3b4e" stroke-width="${big ? 2.5 : 1.2}" opacity="${big ? .55 : .25}"/>`;
+  }
+  LamoRing.draw($('#h-ring'), { extra: `<g id="h-ticks">${ticks}</g>
+    <circle id="h-min" cx="200" cy="200" r="140" fill="none" stroke="#ff3b4e" stroke-width="3" stroke-linecap="round" transform="rotate(-90 200 200)" style="filter:drop-shadow(0 0 6px #ff3b4e)"/>
+    <g id="h-sweep" class="sweep"><circle cx="200" cy="42" r="5" fill="#ffd0d5" style="filter:drop-shadow(0 0 8px #ff3b4e)"/></g>` });
+  clock();
+}
+/* ---------- хабар тақтасы ---------- */
+let bMsgs = [];
+async function loadBoard() { try { bMsgs = (await fetch('/api/board').then(r => r.json())).messages; renderBoard(); } catch {} }
+function renderBoard() {
+  if (!$('#b-list')) return;
+  const title = sid => byId(sid)?.title || (sid ? sid.slice(0, 8) : '');
+  $('#b-n').textContent = bMsgs.length ? `${bMsgs.length} · ${bMsgs.filter(m => m.pin).length} 📌` : '';
+  $('#b-list').innerHTML = bMsgs.slice(-30).reverse().map(m => `<div class="bm ${m.pin ? 'pin' : ''}" data-id="${m.id}">
+      <div class="bh">${m.kind === 'task' ? '<span class="to" title="Тапсырма — бірден орындалады">⚡</span>' : ''}<b>${esc(m.from)}</b>${m.to && m.to !== 'all' ? `<span class="to">→ ${esc(title(m.to))}</span>` : ''}<span class="num">${when(m.time)}</span>
+        <span class="grow"></span><span title="${(m.seen_by || []).map(title).map(esc).join(', ')}">${(m.seen_by || []).filter(x => x !== m.from_sid).length ? `оқыды ${(m.seen_by || []).filter(x => x !== m.from_sid).length}` : 'әлі оқылмады'}</span>
+        <button class="bx ${m.pin ? 'on' : ''}" data-b="pin" title="Жаңа сессияларға да көрсету">📌</button><button class="bx" data-b="del" title="Өшіру">✕</button></div>
+      <div class="bt">${esc(m.text)}</div></div>`).join('') || '<div class="nil" style="padding:10px 0">Хабар жоқ. Мұнда жазғанды барлық Claude сессиясы келесі сұрауында оқиды.</div>';
+  const sel = $('#b-to'), v = sel.value, live = sessions.filter(isLive);
+  sel.innerHTML = '<option value="all">Барлығына</option>' + live.map(s => `<option value="${s.id}">${esc((s.title || s.id).slice(0, 34))}</option>`).join('');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+}
+$('#b-form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const text = $('#b-text').value.trim(); if (!text) return;
+  const r = await post('/api/board/say', { text, to: $('#b-to').value, pin: $('#b-pin').checked, task: $('#b-task').checked });
+  if (r.ok) { $('#b-text').value = ''; $('#b-text').style.height = ''; $('#b-pin').checked = false; $('#b-task').checked = false; toast('Жіберілді — сессиялар келесі сұрауда оқиды'); loadBoard(); }
+});
+$('#b-text').addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); $('#b-form').requestSubmit(); } });
+$('#b-text').addEventListener('input', ev => { const t = ev.target; t.style.height = ''; t.style.height = Math.min(120, t.scrollHeight) + 'px'; });
+$('#b-list').addEventListener('click', async ev => {
+  const m = ev.target.closest('.bm'); if (!m) return;
+  const b = ev.target.closest('[data-b]')?.dataset.b;
+  if (!b) { m.classList.toggle('full'); return; }
+  if (b === 'pin') await post('/api/board/pin', { id: m.dataset.id, pin: !m.classList.contains('pin') });
+  if (b === 'del') await post('/api/board/del', { id: m.dataset.id });
+  loadBoard();
+});
+setInterval(loadBoard, 60000);   // негізгі жаңарту — real-time (/api/events), бұл тек сақтық
+
+let lastSec = -1;
+function clock() {
+  if (mode !== 'home' || !$('#h-sweep')) return;
+  const d = new Date(), sec = d.getSeconds(), min = d.getMinutes();
+  $('#h-clock').innerHTML = `${pad(d.getHours())}<i>:</i>${pad(min)}<small>${pad(sec)}</small>`;
+  $('#h-date').innerHTML = `${d.getDate()} ${MONTHS[d.getMonth()]}, <b>${DAYS[d.getDay()]}</b>`;
+  // секунд нүктесі шеңбер бойымен секіреді (айналым біткенде кері секірмеу үшін бұрыш өсе береді)
+  const sw = $('#h-sweep'); let turn = +(sw.dataset.turn || 0);
+  if (sec < lastSec) turn++;
+  sw.dataset.turn = turn; lastSec = sec;
+  sw.style.transform = `rotate(${(turn * 60 + sec) * 6}deg)`;
+  $('#h-ticks').querySelectorAll('line').forEach(l => { const i = +l.dataset.i, on = i <= sec; l.setAttribute('stroke', on ? '#ffd0d5' : '#ff3b4e'); l.style.opacity = on ? (i === sec ? 1 : .8) : ''; });
+  const C = 2 * Math.PI * 140; $('#h-min').setAttribute('stroke-dasharray', `${(C * (min + sec / 60) / 60).toFixed(1)} ${C.toFixed(1)}`);
+}
+setInterval(clock, 1000);
+function renderHome() {
+  if (mode !== 'home') return;
+  const now = new Date(), today = dkey(now);
+  const todayN = sessions.filter(s => s.end && dkey(new Date(s.end)) === today).length;
+  const week = Date.now() - 7 * 864e5;
+  const cut = sessions.filter(s => !s.finished && !isLive(s) && new Date(s.end || s.start) > week);
+  const open = tasks.filter(t => t.status === 'doing' || t.status === 'blocked');
+  const live = sessions.filter(isLive).length;
+  $('#h-sub').textContent = live ? `${live} сессия қазір ашық` : 'ашық сессия жоқ';
+  const sat = (c, v, l, href, hot) => `<${href ? `a href="${href}"` : 'div'} class="sat ${c} ${hot ? 'hot' : ''}"><b class="num">${v}</b>${l}</${href ? 'a' : 'div'}>`;
+  $('#h-sats').innerHTML = sat('s1', todayN, 'Бүгін сессия', '/#sessions') + sat('s2', open.length, 'Ашық тапсырма') + sat('s3', cut.length, 'Үзілген, 7 күн', '/#sessions', cut.length > 0) +
+    sat('s4', tokToday == null ? '…' : M(tokToday), 'Бүгін токен', '/tokens');
+  if (!$('#h-sweep')) ring();
+  const rows = [
+    ...open.slice(0, 4).map(t => ({ sid: (t.known_sessions || []).slice(-1)[0], title: t.title, sub: t.status === 'blocked' ? '<i class="dot" style="background:var(--amber);color:var(--amber)"></i><span class="w">тоқтап тұр</span>' : `<i class="dot live"></i><span>→ ${esc((t.next || [])[0] || t.project || '')}</span>`, time: when(t.updated) })),
+    ...cut.slice(0, 5).map(s => ({ sid: s.id, title: s.title, sub: `<i class="dot cut"></i><span>үзілген${s.project ? ' · ' + esc(s.project) : ''}</span>`, time: when(s.end) + ctxBadge(s) })),
+  ];
+  if (!rows.length) rows.push(...sessions.filter(s => !isLive(s)).slice(0, 5).map(s => ({ sid: s.id, title: s.title, sub: `<i class="dot ok"></i><span>${esc(s.project || '')}</span>`, time: when(s.end) })));
+  homeFirst = rows.find(r => r.sid)?.sid;
+  $('#h-cont').innerHTML = rows.map(r => `<div class="it" ${r.sid ? `data-sid="${r.sid}"` : ''}><div class="ib"><div class="t">${esc(r.title)}</div><div class="s">${r.sub}</div></div>
+    <span class="tm num">${r.time}</span>${r.sid ? `<button class="play" data-sid="${r.sid}" title="Жалғастыру">${PLAYI}</button>` : ''}</div>`).join('') || '<div class="nil">Бәрі бітті</div>';
+  if (tokDays) {
+    const d7 = tokDays.slice(-7), mx = Math.max(1, ...d7.map(d => d.out));
+    const step = 300 / Math.max(1, d7.length - 1), pts = d7.map((d, i) => [(i * step).toFixed(1), (85 - d.out / mx * 75).toFixed(1)]);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' ');
+    $('#h-wave').innerHTML = `<defs><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b4e" stop-opacity=".4"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line} L300 90 L0 90Z" fill="url(#wf)"/><path d="${line}" fill="none" stroke="#ff3b4e" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px #ff3b4e)"/>`;
+    $('#h-days').innerHTML = d7.map((d, i) => `<span class="${i === d7.length - 1 ? 'on' : ''}" title="${M(d.out)}">${DAYS[new Date(d.day + 'T12:00').getDay()].slice(0, 2)}</span>`).join('');
+  }
+}
+async function loadSys() {
+  if (mode !== 'home' || document.hidden) return;
+  try {
+    const d = (await fetch('/api/stats' + (window.pywebview ? '?app=1' : '')).then(r => r.json())).now; if (!d || !d.ram) return;
+    const m = (n, v, txt, hi) => `<div class="meter ${v >= hi ? 'hi' : ''}"><div class="r"><span>${n}</span><span class="num">${txt}</span></div><div class="tr"><i style="width:${Math.min(100, v)}%"></i></div></div>`;
+    const t = d.acpi ?? d.gpu?.temp;
+    $('#h-sys').innerHTML = m('CPU', d.cpu, Math.round(d.cpu) + '%', 85) + m('Жады', d.ram.pct, Math.round(d.ram.pct) + '%', 85) +
+      (t != null ? m('Температура', t, Math.round(t) + '°C', 80) : '') + (d.gpu?.util != null ? m('GPU', d.gpu.util, Math.round(d.gpu.util) + '%', 90) : '');
+  } catch {}
+}
+$('.home').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-sid]'); if (!b) return;
+  if (b.tagName === 'BUTTON' || ev.detail >= 2) return resumeId(b.dataset.sid);
+  openSid(b.dataset.sid);
+});
+// Сессияны «Сессиялар» бетінде ашып, алдын ала қарауын көрсету (Ctrl+K → /#s=<id> да осыны шақырады)
+function openSid(id) {
+  $('#q').value = ''; location.hash = 'sessions'; pvKey = 's' + id; setTimeout(() => { build(); const x = items.find(y => y.key === pvKey); if (x) { setCur(x.i); preview(x); } }, 0);
+}
+/* ---------- басты беттегі іздеу: нәтижелер осы бетте, ашылып-жабылатын картада ---------- */
+let hItems = [], hCur = 0, hOpen = null;
+const hres = $('#hres');
+function hWords() { return $('#hq').value.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+function hBuild() {
+  const words = hWords();
+  if (!words.length) { hres.hidden = true; hItems = []; hOpen = null; return; }
+  hres.hidden = false;
+  const groups = search(words, 40);
+  hItems = []; let h = '';
+  for (const [name, list] of groups) {
+    if (!list.length) continue;
+    h += `<div class="grp"><span>${name}</span><span class="num">${list.length}</span></div>`;
+    for (const x of list) {
+      x.i = hItems.length; hItems.push(x);
+      h += `<div class="rc" data-i="${x.i}"><div class="rc-h"><div class="ic"><svg viewBox="0 0 24 24">${IC[x.icon]}</svg></div>
+        <div class="ib"><div class="t">${hl(x.title, words)}</div><div class="s">${x.sub}</div></div>
+        <span class="tm num">${x.time}</span><span class="chev">›</span></div><div class="rc-b"><div class="rc-in"></div></div></div>`;
+    }
+  }
+  $('#hres-n').textContent = hItems.length ? `${hItems.length} нәтиже` : 'Ештеңе табылмады';
+  $('#hres-b').innerHTML = h || '<div class="nil">Басқа сөзбен көріңіз</div>';
+  hOpen = null; hSet(0, false);
+}
+function hSet(i, scroll = true) {
+  if (!hItems.length) return;
+  hCur = Math.max(0, Math.min(hItems.length - 1, i));
+  hres.querySelectorAll('.rc').forEach(el => el.classList.toggle('cur', +el.dataset.i === hCur));
+  if (scroll) hres.querySelector(`.rc[data-i="${hCur}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+function hToggle(i, force) {
+  const el = hres.querySelector(`.rc[data-i="${i}"]`); if (!el) return;
+  const open = force ?? !el.classList.contains('open');
+  hres.querySelectorAll('.rc.open').forEach(o => o !== el && o.classList.remove('open'));
+  el.classList.toggle('open', open); hOpen = open ? i : null;
+  if (open) { hres.classList.remove('fold'); hDetail(hItems[i], el.querySelector('.rc-in')); setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 260); }
+}
+async function hDetail(x, box) {
+  if (box.dataset.done) return; box.dataset.done = 1;
+  if (x.kind === 'task') {
+    const t = x.task, sid = sidOf(x);
+    box.innerHTML = `<div class="m"><span>${TS[t.status]}</span>${t.project ? `<span>${esc(t.project)}</span>` : ''}<span class="num">${full(t.updated)}</span></div>
+      ${t.blocker ? `<div class="bk">⛔ ${esc(t.blocker)}</div>` : ''}
+      ${(t.next || []).length ? `<div class="lbl">Келесі</div><div class="nx">${t.next.map(n => `<div>${esc(n)}</div>`).join('')}</div>` : ''}
+      ${(t.steps || []).length ? `<div class="lbl">Соңғы қадамдар</div><div class="steps">${t.steps.slice(-4).reverse().map(s => `<div><i class="num">${when(s.time)}</i><span>${esc(s.text)}</span></div>`).join('')}</div>` : ''}
+      <div class="acts"><button class="btn go sm" data-a="resume" ${sid ? '' : 'disabled'}>▶ Жалғастыру</button>
+        ${t.status !== 'done' ? '<button class="btn sm" data-a="done">✓ Бітті</button>' : ''}<button class="btn sm" data-a="full">Толығы ↗</button></div>`;
+    return;
+  }
+  box.innerHTML = '<div class="m">…</div>';
+  const e = await fetch('/api/session/' + x.id).then(r => r.ok ? r.json() : null);
+  if (!e) { box.innerHTML = '<div class="m">Ашылмады</div>'; delete box.dataset.done; return; }
+  const isCont = t => /^This session is being continued|^<(system|command|local)-/.test(t || '');
+  const ps = (e.prompts || []).filter(p => !isCont(p.text)), goal = ps[0], lastP = ps[ps.length - 1];
+  box.innerHTML = `<div class="m"><i class="dot ${e.finished ? 'ok' : 'cut'}"></i><span>${e.finished ? 'аяқталған' : 'үзілген'}</span>${aiTag(e)}${e.project ? `<span>${esc(e.project)}</span>` : ''}<span class="num">${full(e.start)} → ${hm(new Date(e.end || e.start))}</span><span>${(e.prompts || []).length} сұрау</span></div>
+    ${goal ? `<div class="lbl">Басы</div><div class="q">${hl(goal.text, hWords())}</div>` : ''}
+    ${lastP && lastP !== goal ? `<div class="lbl">Соңғы сұрау</div><div class="q">${hl(lastP.text, hWords())}</div>` : ''}
+    ${e.last_reply ? `<div class="lbl">Жауап</div><div class="reply">${md(e.last_reply)}</div>` : ''}
+    <div class="acts"><button class="btn go sm" data-a="resume">▶ Жалғастыру</button><button class="btn sm" data-a="full">Толығы ↗</button>
+      <button class="btn sm" data-a="note" ${e.note ? '' : 'disabled'}>Жазба</button><button class="btn sm" data-a="folder">Папка</button><button class="btn sm" data-a="copy">ID</button></div>`;
+}
+function hFull(x) {  // Сессиялар бетіне өтіп, сол нәтижені оң панельде ашу
+  $('#q').value = $('#hq').value; $('#hq').value = ''; hBuild(); location.hash = 'sessions';
+  setTimeout(() => { build(); const y = items.find(z => z.key === x.key); if (y) { setCur(y.i); preview(y); } }, 0);
+}
+$('#hq').addEventListener('input', hBuild);
+$('#hq').addEventListener('focus', () => { if (hWords().length) hres.hidden = false; });
+$('#hres-h').addEventListener('click', ev => {
+  const h = ev.target.closest('[data-h]')?.dataset.h;
+  if (h === 'close') { hres.hidden = true; return; }
+  if (h === 'all') { $('#q').value = $('#hq').value; $('#hq').value = ''; hBuild(); location.hash = 'sessions'; return; }
+  hres.classList.toggle('fold');
+});
+$('#hres-b').addEventListener('click', async ev => {
+  const rc = ev.target.closest('.rc'); if (!rc) return;
+  const i = +rc.dataset.i, x = hItems[i], a = ev.target.closest('[data-a]')?.dataset.a;
+  if (!a) { if (ev.target.closest('.rc-h')) { hSet(i, false); hToggle(i); } return; }
+  if (a === 'resume') return resumeId(sidOf(x));
+  if (a === 'full') return hFull(x);
+  if (a === 'note') { const r = await post('/api/open-note', { id: x.id }); r.url ? location.href = r.url : toast('Жазба жоқ'); }
+  if (a === 'folder') toast((await post('/api/open-folder', { id: x.id })).ok ? 'Папка ашылды' : 'Папка жоқ');
+  if (a === 'copy') navigator.clipboard.writeText(x.id).then(() => toast('ID көшірілді'));
+  if (a === 'done' && (await post('/api/task-status', { id: x.task.id, status: 'done' })).ok) { toast('Бітті'); await loadTasks(); hBuild(); }
+});
+$('#hres-b').addEventListener('dblclick', ev => { const rc = ev.target.closest('.rc-h')?.parentElement; if (rc) resumeId(sidOf(hItems[+rc.dataset.i])); });
+document.addEventListener('mousedown', ev => { if (mode === 'home' && !hres.hidden && !ev.target.closest('.hfoot')) hres.hidden = true; });
+function setMode(m) {
+  mode = m; window.LamoNav.setActive(m);
+  document.body.classList.toggle('m-home', m === 'home'); document.body.classList.toggle('m-sessions', m === 'sessions');
+  if (m === 'sessions') { cur = 0; build(); $('#q').focus(); const v = $('#q').value; $('#q').setSelectionRange(v.length, v.length); }
+  else { closePv(); renderHome(); loadSys(); $('#hq').focus(); }
+}
+addEventListener('hashchange', () => location.hash.startsWith('#s=') ? openSid(location.hash.slice(3)) : setMode(location.hash === '#sessions' ? 'sessions' : 'home'));
+setInterval(loadSys, 4000);
+async function loadTokens() { try { const r = await fetch('/api/tokens').then(r => r.json()); tokDays = r.days; tokToday = r.days[r.days.length - 1].out; stat(); renderHome(); } catch {} }
+function sesRing() {
+  const days = [], now = new Date();
+  for (let i = 13; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(dkey(d)); }
+  const cnt = Object.fromEntries(days.map(k => [k, 0]));
+  sessions.forEach(s => { if (s.end) { const k = dkey(new Date(s.end)); if (k in cnt) cnt[k]++; } });
+  LamoRing.draw($('#s-ring'), { arcs: days.map(k => ({ v: cnt[k], title: `${+k.slice(8)} ${MONTHS[+k.slice(5, 7) - 1]}: ${cnt[k]} сессия` })) });
+  $('#s-v').textContent = cnt[days[13]];
+  const week = Date.now() - 7 * 864e5, cut = sessions.filter(s => !s.finished && !isLive(s) && new Date(s.end || s.start) > week).length;
+  const sat = (c, v, l, hot) => `<div class="sat ${c} ${hot ? 'hot' : ''}"><b class="num">${v}</b>${l}</div>`;
+  $('#s-sats').innerHTML = sat('s1', sessions.length, 'Барлығы') + sat('s2', sessions.filter(isLive).length, 'Қазір ашық') +
+    sat('s3', cut, 'Үзілген, 7 күн', cut > 0) + sat('s4', tasks.filter(t => t.status === 'doing' || t.status === 'blocked').length, 'Ашық тапсырма');
+}
+function stat() {
+  sesRing();
+  const today = dkey(new Date()), n = sessions.filter(s => s.end && dkey(new Date(s.end)) === today).length;
+  $('#stat').textContent = `бүгін ${n} сессия${tokToday != null ? ` · ${M(tokToday)} токен` : ''}`;
+}
+async function reload(refresh) {
+  if (refresh) await post('/api/refresh');
+  await loadSessions(); await loadTasks();
+}
+
+/* ---------- оқиғалар ---------- */
+$('#q').addEventListener('input', () => { cur = 0; build(); });
+$('#list').addEventListener('click', ev => { const el = ev.target.closest('.it'); if (!el) return; setCur(+el.dataset.i, false); preview(items[cur]); $('#q').focus(); });
+$('#list').addEventListener('dblclick', ev => { const el = ev.target.closest('.it'); if (el) resumeId(sidOf(items[+el.dataset.i])); });
+$('#refresh').onclick = async () => { await reload(true); toast('Жаңартылды'); };
+document.addEventListener('keydown', ev => {
+  if (ev.altKey || ev.ctrlKey) return;
+  // Tab-пен батырма/элемент таңдалса — Enter/Space/көрсеткілер соның өзіне тиесілі
+  const ae = document.activeElement, own = ae && ae !== document.body && !['INPUT', 'TEXTAREA'].includes(ae.tagName);
+  if (own && (ev.key === 'Enter' || ev.key === ' ' || ev.key.startsWith('Arrow'))) return;
+  if (mode === 'home') {
+    if (!hres.hidden && hItems.length) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); hSet(hCur + (ev.key === 'ArrowDown' ? 1 : -1)); if (hOpen != null) hToggle(hCur, true); return; }
+      if (ev.key === 'ArrowRight' && $('#hq').selectionStart === $('#hq').value.length) { ev.preventDefault(); hToggle(hCur, true); return; }
+      if (ev.key === 'ArrowLeft' && hOpen != null) { ev.preventDefault(); hToggle(hCur, false); return; }
+      if (ev.key === 'Enter') { ev.preventDefault(); resumeId(sidOf(hItems[hCur])); return; }
+    }
+    if (ev.key === 'Escape' && $('#hq').value) { ev.preventDefault(); if (hOpen != null) hToggle(hOpen, false); else { $('#hq').value = ''; hBuild(); } return; }
+    if (ev.key === 'Escape' && !hres.hidden) { hres.hidden = true; return; }
+    if (ev.key === 'Enter' && homeFirst && !$('#hq').value) { ev.preventDefault(); resumeId(homeFirst); }
+    if (document.activeElement !== $('#hq') && ev.key.length === 1 && !ev.metaKey && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) $('#hq').focus();
+    return;
+  }
+  const q = $('#q'), inQ = document.activeElement === q;
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); setCur(cur + (ev.key === 'ArrowDown' ? 1 : -1)); return; }
+  if (ev.key === 'PageDown' || ev.key === 'PageUp') { ev.preventDefault(); setCur(cur + (ev.key === 'PageDown' ? 8 : -8)); return; }
+  if (ev.key === 'Enter' && items[cur] && (inQ || document.activeElement === document.body)) { ev.preventDefault(); resumeId(sidOf(items[cur])); return; }
+  if (ev.key === 'ArrowRight' && items[cur] && (!inQ || q.selectionStart === q.value.length)) { ev.preventDefault(); preview(items[cur]); return; }
+  if (ev.key === 'ArrowLeft' && document.body.classList.contains('pv-on') && (!inQ || q.selectionStart === 0)) { ev.preventDefault(); closePv(); return; }
+  if (ev.key === 'Escape') { ev.preventDefault(); if (document.body.classList.contains('pv-on')) closePv(); else if (q.value) { q.value = ''; build(); } else location.hash = 'home'; return; }
+  if (!inQ && ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) q.focus();
+});
+let lastF = Date.now();
+addEventListener('focus', () => { (mode === 'sessions' ? $('#q') : $('#hq')).focus(); if (Date.now() - lastF > 15000) { lastF = Date.now(); reload(true); } });
+setInterval(loadTasks, 120000);
+setInterval(loadTokens, 120000);
+const sid0 = location.hash.startsWith('#s=') ? location.hash.slice(3) : null;
+setMode(location.hash === '#sessions' || sid0 ? 'sessions' : 'home');
+reload().then(() => { if (sid0) openSid(sid0); loadTokens(); }); loadBoard(); liveEvents();
+}
+/* ---------- real-time: сервер файл өзгергенін бірден хабарлайды (SSE) ---------- */
+function liveEvents() {
+  let busy = false, queued = null;
+  const apply = async d => {
+    if (busy) { queued = d; return; } busy = true;
+    try {
+      if (d.kinds.includes('sessions')) { await loadSessions(); }
+      if (d.kinds.includes('sessions') || d.kinds.includes('tasks')) await loadTasks();   // build + stat + renderHome
+      if (d.kinds.includes('board')) loadBoard();
+      // ашық тұрған сессия өзгерсе — оң панельді жаңарту (айналдыру мен «Толық әңгіме» күйі сақталады)
+      const open = pvKey && pvKey[0] === 's' ? pvKey.slice(1) : null;
+      if (open && d.ids.includes(open) && document.body.classList.contains('pv-on')) {
+        const box = $('#pv'), top = box.scrollTop, conv = $('#conv')?.open, it = items.find(y => y.key === pvKey);
+        if (it) { pvKey = null; await preview(it); box.scrollTop = top; if (conv && $('#conv')) $('#conv').open = true; }
+      }
+    } finally { busy = false; if (queued) { const q = queued; queued = null; apply(q); } }
+  };
+  const es = new EventSource('/api/events');
+  let first = true;
+  es.onmessage = ev => { const d = JSON.parse(ev.data); if (first) { first = false; return; } if (d.kinds.length) apply(d); };
+  es.onerror = () => { document.body.classList.add('offline'); };
+  es.onopen = () => { if (document.body.classList.contains('offline')) { document.body.classList.remove('offline'); reload(); } };
 }
 </script>
 </body>

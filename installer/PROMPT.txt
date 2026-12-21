@@ -1,0 +1,26 @@
+﻿=== English ===
+Open Claude Code (or Codex / Cursor) in this folder and paste:
+
+  This folder contains Lamo, a local Windows app. Read LAMO.md fully first.
+  Then read install.ps1, tell me briefly what it changes, and ask me to run it (it asks me Y/n questions).
+  After I install it, check that http://127.0.0.1:7777/ returns 200 and `lamo list -n 5` works,
+  give me a short result and remind me to restart Claude Code.
+  From now on use the `ws` and `lamo` commands described in LAMO.md.
+
+=== Қазақша ===
+Осы папкада Claude Code-ты (немесе Codex / Cursor) ашып, мынаны қойыңыз:
+
+  Осы папкада Lamo деген Windows қосымшасы тұр. Алдымен LAMO.md-ні толық оқы.
+  Сосын install.ps1-ді оқып, не өзгертетінін қысқа айт және оны іске қосуымды сұра (ол менен Y/n сұрақтар қояды).
+  Орнатқан соң http://127.0.0.1:7777/ 200 қайтаратынын және `lamo list -n 5` жұмыс істейтінін тексер,
+  нәтижені қысқа айт және Claude Code-ты қайта ашуымды ескерт.
+  Бұдан былай LAMO.md-дағы `ws` және `lamo` командаларын қолдан.
+
+=== Русский ===
+Откройте Claude Code (или Codex / Cursor) в этой папке и вставьте:
+
+  В этой папке лежит Lamo — локальное приложение для Windows. Сначала полностью прочитай LAMO.md.
+  Затем прочитай install.ps1, кратко объясни, что он меняет, и попроси меня его запустить (он задаёт вопросы Y/n).
+  После установки проверь, что http://127.0.0.1:7777/ отвечает 200 и `lamo list -n 5` работает,
+  кратко сообщи результат и напомни перезапустить Claude Code.
+  Дальше используй команды `ws` и `lamo` из LAMO.md.

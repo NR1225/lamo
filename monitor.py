@@ -1,6 +1,7 @@
 """Жүйе мониторы («Жүйе» бөлімі, бұрынғы Nitro Monitor) — Acer Nitro ноутбугі үшін.
 
-Тек оқиды. Деректер: psutil (CPU, жады, диск, желі, батарея, процестер),
+Негізінен тек оқиды; жалғыз әрекет — kill(): бағдарламаны (аты бойынша) не жеке процесті өшіру,
+жүйелік процестер қорғалған. Деректер: psutil (CPU, жады, диск, желі, батарея, процестер),
 nvidia-smi (GPU), Windows perf counter (ACPI жылу аймағы).
 Өлшеу бетті біреу ашқанда ғана жүреді: IDLE секунд сұрау болмаса тоқтайды,
 келесі /api/stats сұрауында қайта басталады (тарих сақталады).
@@ -56,6 +57,96 @@ def power_plan():
     return out.split("(")[-1].rstrip(")").strip() if "(" in out else None
 
 
+# Өшіруге болмайтын процестер: Windows ядросы, кіру, терезе менеджері, қызметтер және Lamo-ның өзі
+PROTECTED = {
+    "system", "system idle process", "registry", "secure system", "memcompression", "memory compression",
+    "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "lsaiso.exe",
+    "svchost.exe", "fontdrvhost.exe", "dwm.exe", "explorer.exe", "sihost.exe", "ctfmon.exe", "audiodg.exe",
+    "spoolsv.exe", "wudfhost.exe", "conhost.exe", "runtimebroker.exe", "searchhost.exe", "startmenuexperiencehost.exe",
+    "shellexperiencehost.exe", "textinputhost.exe", "msmpeng.exe", "nissrv.exe", "securityhealthservice.exe",
+}
+
+
+def own_pids():
+    """Lamo-ның өзі және оның ата-процестері (терминал, python) — өшірмейміз."""
+    pids = set()
+    try:
+        p = psutil.Process()
+        while p is not None and len(pids) < 6:
+            pids.add(p.pid)
+            p = p.parent()
+    except psutil.Error:
+        pass
+    return pids
+
+
+def is_protected(name, pid=None):
+    return (name or "").lower() in PROTECTED or (pid is not None and pid in own_pids())
+
+
+def group(procs):
+    """Процестерді бағдарлама аты бойынша топтау: жады мен CPU қосындысы, PID тізімі."""
+    own = own_pids()
+    g = {}
+    for x in procs:
+        a = g.setdefault(x["name"].lower(), {"name": x["name"], "n": 0, "mem": 0, "cpu": 0.0, "procs": []})
+        a["n"] += 1
+        a["mem"] += x["mem"]
+        a["cpu"] += x["cpu"]
+        a["procs"].append({"pid": x["pid"], "mem": x["mem"], "cpu": round(x["cpu"], 1), "own": x["pid"] in own})
+    out = []
+    for k, a in g.items():
+        a["cpu"] = round(a["cpu"], 1)
+        a["procs"].sort(key=lambda y: -y["mem"])
+        a["protected"] = k in PROTECTED
+        a["own"] = any(y["own"] for y in a["procs"])
+        out.append(a)
+    return sorted(out, key=lambda a: -a["mem"])
+
+
+def kill(name=None, pid=None):
+    """Бағдарламаны (аты бойынша барлық процесі) немесе бір PID-ті өшіру.
+    Алдымен terminate, 3 с ішінде жабылмағанын kill. Қорғалғандарға тимейді."""
+    own = own_pids()
+    if pid is not None:
+        try:
+            targets = [psutil.Process(int(pid))]
+        except (psutil.Error, ValueError):
+            return {"ok": False, "error": "процесс табылмады"}
+    elif name:
+        targets = [p for p in psutil.process_iter(["name"]) if (p.info["name"] or "").lower() == name.lower()]
+    else:
+        return {"ok": False, "error": "атау не PID керек"}
+    if not targets:
+        return {"ok": False, "error": "процесс табылмады"}
+    done, denied, skipped = 0, 0, 0
+    live = []
+    for p in targets:
+        try:
+            if p.pid in own or (p.name() or "").lower() in PROTECTED:
+                skipped += 1
+                continue
+            p.terminate()
+            live.append(p)
+        except psutil.NoSuchProcess:
+            done += 1
+        except psutil.AccessDenied:
+            denied += 1
+        except psutil.Error:
+            denied += 1
+    gone, alive = psutil.wait_procs(live, timeout=3)
+    done += len(gone)
+    for p in alive:
+        try:
+            p.kill()
+            done += 1
+        except psutil.NoSuchProcess:
+            done += 1
+        except psutil.Error:
+            denied += 1
+    return {"ok": done > 0, "done": done, "denied": denied, "skipped": skipped}
+
+
 class Sampler:
     def __init__(self):
         self.lock = threading.Lock()
@@ -96,15 +187,16 @@ class Sampler:
         freq = psutil.cpu_freq()
         bat = psutil.sensors_battery()
         procs = []
-        for p in psutil.process_iter(["name", "memory_info"]):
+        for p in psutil.process_iter():
             try:
-                c = p.cpu_percent()
-                procs.append({"pid": p.pid, "name": p.info["name"] or "?",
-                              "cpu": c / (self.static["threads"] or 1),
-                              "mem": p.info["memory_info"].rss if p.info["memory_info"] else 0})
+                with p.oneshot():   # қорғалған процестерде CPU мен жадты бір сұраумен алады
+                    procs.append({"pid": p.pid, "name": p.name() or "?",
+                                  "cpu": p.cpu_percent() / (self.static["threads"] or 1),
+                                  "mem": p.memory_info().rss})
             except psutil.Error:
                 pass
         procs = [x for x in procs if x["pid"] != 0]
+        apps = group(procs)
         top_cpu = sorted(procs, key=lambda x: -x["cpu"])[:8]
         top_mem = sorted(procs, key=lambda x: -x["mem"])[:8]
         disks = []
@@ -128,7 +220,7 @@ class Sampler:
             "battery": {"pct": round(bat.percent), "plugged": bat.power_plugged,
                         "secs": bat.secsleft if bat.secsleft not in (psutil.POWER_TIME_UNLIMITED, psutil.POWER_TIME_UNKNOWN) else None} if bat else None,
             "gpu": slow["gpu"], "acpi": slow["acpi"], "plan": slow["plan"],
-            "disks": disks, "top_cpu": top_cpu, "top_mem": top_mem, "nproc": len(procs),
+            "disks": disks, "top_cpu": top_cpu, "top_mem": top_mem, "nproc": len(procs), "apps": apps,
         }
         self.net0, self.disk0, self.t0 = net, dio, now
         point = {"t": now, "cpu": snap["cpu"], "ram": vm.percent, "gpu": g.get("util"), "gtemp": g.get("temp"),

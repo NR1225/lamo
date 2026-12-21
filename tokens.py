@@ -7,6 +7,7 @@
 «Құнға шаққандағы токен» = input + 1.25·cache_write + 0.1·cache_read + 5·output —
 Anthropic бағасындағы арақатынас (кэштен оқу ~10 есе арзан, шығыс ~5 есе қымбат).
 Бұл нақты доллар емес, күндерді әділ салыстыруға арналған бір сан.
+Беттегі негізгі сан — output токен: Claude Code терминалда жауап кезінде «↓ N tokens» деп көрсететін сан.
 """
 import datetime as dt
 import json
@@ -53,7 +54,8 @@ def _parse(path, is_sub):
             g = msgs.get(mid)
             if g is None:
                 u = m.get("usage") or {}
-                g = msgs[mid] = {"day": _day(d["timestamp"]), "tools": [],
+                lt = dt.datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")).astimezone()
+                g = msgs[mid] = {"day": lt.date().isoformat(), "hour": lt.hour, "tools": [],
                                  "in": u.get("input_tokens", 0), "cw": u.get("cache_creation_input_tokens", 0),
                                  "cr": u.get("cache_read_input_tokens", 0), "out": u.get("output_tokens", 0)}
                 if not is_sub and not d.get("isSidechain") and d.get("sessionId"):
@@ -62,7 +64,9 @@ def _parse(path, is_sub):
                 if x.get("type") == "tool_use":
                     g["tools"].append(json.dumps(x.get("input") or {}, ensure_ascii=False))
     days = defaultdict(lambda: defaultdict(float))
+    hours = defaultdict(lambda: defaultdict(float))   # күн -> сағат -> output
     for g in msgs.values():
+        hours[g["day"]][g["hour"]] += g["out"]
         c = days[g["day"]]
         for k in W:
             c[k] += g[k]
@@ -73,9 +77,12 @@ def _parse(path, is_sub):
         if hit and len(hit) == len(g["tools"]):          # тек ws жазу үшін жасалған сұрау
             c["ws_calls"] += 1
             c["ws_weighted"] += weighted(g)
+            c["ws_raw"] += g["in"] + g["cw"] + g["cr"] + g["out"]
+            c["ws_out"] += g["out"]
     first = next(iter(msgs.values()), None)
     return {"sid": sid, "sub": is_sub, "title": title,
             "days": {k: dict(v) for k, v in days.items()},
+            "hours": {k: dict(v) for k, v in hours.items()},
             "first_ctx": (first["in"] + first["cw"] + first["cr"]) if first else 0,
             "first_day": first["day"] if first else None}
 
@@ -105,26 +112,36 @@ def _all():
     return out
 
 
-def report(days_back=30, titles=None):
+def report(days_back=30, titles=None, projects=None):
+    """titles/projects: {session_id: ...} — серверден (сессия атауы мен жобасы)."""
     stats = _all()
     today = dt.date.today()
+    tkey = today.isoformat()
     keys = [(today - dt.timedelta(days=i)).isoformat() for i in range(days_back - 1, -1, -1)]
+    k7 = set(keys[-7:])
     daily = {k: defaultdict(float) for k in keys}
     sess_days = defaultdict(set)
-    per_sess = defaultdict(lambda: defaultdict(float))
+    per = {"today": defaultdict(lambda: defaultdict(float)), "7": defaultdict(lambda: defaultdict(float)),
+           "30": defaultdict(lambda: defaultdict(float))}
+    names = {}
+    hours = [0.0] * 24
     for s in stats:
+        if not s["sub"] and s["title"]:
+            names[s["sid"]] = s["title"]
+        for h, v in (s.get("hours") or {}).get(tkey, {}).items():
+            hours[int(h)] += v
         for day, c in s["days"].items():
-            if day in daily:
-                for k, v in c.items():
-                    daily[day][k] += v
-                if not s["sub"]:
-                    sess_days[day].add(s["sid"])
-            if day == today.isoformat():
-                p = per_sess[s["sid"]]
-                for k, v in c.items():
-                    p[k] += v
-                if not s["sub"] and s["title"]:
-                    p["title"] = s["title"]
+            if day not in daily:
+                continue
+            for k, v in c.items():
+                daily[day][k] += v
+            if not s["sub"]:
+                sess_days[day].add(s["sid"])
+            for period, ok in (("today", day == tkey), ("7", day in k7), ("30", True)):
+                if ok:
+                    p = per[period][s["sid"]]
+                    for k, v in c.items():
+                        p[k] += v
     rows = []
     for k in keys:
         c = daily[k]
@@ -132,17 +149,33 @@ def report(days_back=30, titles=None):
                      "sub_calls": int(c["sub_calls"]), "in": int(c["in"]), "cw": int(c["cw"]),
                      "cr": int(c["cr"]), "out": int(c["out"]), "raw": int(c["in"] + c["cw"] + c["cr"] + c["out"]),
                      "weighted": round(weighted(c)), "ws_calls": int(c["ws_calls"]),
-                     "ws_weighted": round(c["ws_weighted"])})
-    sessions = sorted(({"id": sid, "title": (titles or {}).get(sid) or v.get("title") or sid[:8],
-                        "calls": int(v["calls"]), "weighted": round(weighted(v)),
-                        "raw": int(v["in"] + v["cw"] + v["cr"] + v["out"]), "sub_calls": int(v["sub_calls"])}
-                       for sid, v in per_sess.items()), key=lambda x: -x["weighted"])
+                     "ws_weighted": round(c["ws_weighted"]), "ws_raw": int(c["ws_raw"]), "ws_out": int(c["ws_out"])})
+
+    def sess_list(d):
+        return sorted(({"id": sid, "title": (titles or {}).get(sid) or names.get(sid) or sid[:8],
+                        "project": (projects or {}).get(sid) or "",
+                        "calls": int(v["calls"]), "weighted": round(weighted(v)), "cr": int(v["cr"]),
+                        "raw": int(v["in"] + v["cw"] + v["cr"] + v["out"]), "out": int(v["out"]), "sub_calls": int(v["sub_calls"])}
+                       for sid, v in d.items()), key=lambda x: -x["out"])
+    periods = {k: sess_list(v) for k, v in per.items()}
+
+    def by_project(lst):
+        agg = defaultdict(lambda: {"out": 0, "raw": 0, "sessions": 0})
+        for x in lst:
+            a = agg[x["project"] or "басқа"]
+            a["out"] += x["out"]
+            a["raw"] += x["raw"]
+            a["sessions"] += 1
+        return sorted(({"project": k, **v} for k, v in agg.items()), key=lambda x: -x["out"])
     firsts = [(s["first_day"], s["first_ctx"]) for s in stats if not s["sub"] and s["first_day"]]
 
     def med(a):
         a = sorted(a)
         return a[len(a) // 2] if a else 0
-    return {"days": rows, "today_sessions": sessions[:12], "system_start": SYSTEM_START,
+    return {"days": rows, "today_sessions": periods["today"][:12], "system_start": SYSTEM_START,
+            "sessions": {k: v[:40] for k, v in periods.items()},
+            "projects": {k: by_project(v) for k, v in periods.items()},
+            "hours": [int(x) for x in hours],
             "first_ctx_before": med([c for d, c in firsts if d < SYSTEM_START]),
             "first_ctx_after": med([c for d, c in firsts if d >= SYSTEM_START]),
             "weights": W}

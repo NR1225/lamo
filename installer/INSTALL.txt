@@ -1,0 +1,12 @@
+﻿Lamo — Claude Code / Codex / Cursor sessions, projects and notes in one place.
+
+EN  1. Double-click install.cmd   2. Answer the Y/n questions   3. Restart Claude Code
+    Or ask an AI: see PROMPT.txt. No Python needed. Windows 10/11.
+
+KK  1. install.cmd-ті екі рет басыңыз   2. Y/n сұрақтарына жауап беріңіз   3. Claude Code-ты қайта ашыңыз
+    Немесе AI-ға тапсырыңыз: PROMPT.txt. Python керек емес. Windows 10/11.
+
+RU  1. Дважды щёлкните install.cmd   2. Ответьте на вопросы Y/n   3. Перезапустите Claude Code
+    Или поручите AI: см. PROMPT.txt. Python не нужен. Windows 10/11.
+
+Open / Ашу / Открыть: http://127.0.0.1:7777  ·  github.com/NR1225/lamo

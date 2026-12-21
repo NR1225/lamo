@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b0204%22/%3E%3Cpath d=%22M32 16 48 32 32 48 16 32Z%22 fill=%22%23ff3b4e%22/%3E%3C/svg%3E">
+<title>Файлдар — Lamo</title>
+<link rel="stylesheet" href="/lamo.css">
+<style>
+main{padding:8px 30px 30px;display:grid;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile .act{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;border:1px solid var(--line);border-radius:12px;padding:3px;background:rgba(30,6,10,.6);width:max-content;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--soft);padding:7px 16px;border-radius:9px;font-size:13px;white-space:nowrap}
+.tabs button.on{background:rgba(255,59,78,.18);color:var(--ice);box-shadow:inset 0 0 0 1px var(--primary)}
+.tabs button b{font-weight:400;color:var(--dim);margin-left:6px}
+.bar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.find{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(30,6,10,.6);min-width:320px;flex:1;max-width:640px}
+.find:focus-within{border-color:var(--primary)}
+.find input{flex:1;border:0;background:none;outline:0}
+.list{max-height:min(620px,62vh);overflow-y:auto;margin:0 -8px;padding:0 8px}
+.grp{margin:12px 0 4px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;gap:8px;align-items:center}
+.grp b{color:var(--primary);font-weight:600}
+.row{display:grid;grid-template-columns:22px 24px minmax(0,2fr) 90px 200px 70px;gap:12px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.row:hover{background:var(--hover)}
+.row.off{opacity:.55}
+.ico{width:22px;height:22px;display:grid;place-items:center;color:var(--primary);font-size:14px}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.nm small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu{color:var(--muted);font-size:12px;white-space:nowrap}
+.badge{font-size:10.5px;padding:1px 6px;border-radius:5px;margin-left:6px;font-weight:600;vertical-align:1px}
+.badge.sec{background:#7a1422;color:#fff}.badge.new{background:rgba(255,255,255,.08);color:var(--soft)}
+select.cat{height:28px;border-radius:8px;border:1px solid var(--line2);background:rgba(30,6,10,.8);color:var(--ink);font-size:12.5px;padding:0 6px;width:100%}
+.x{height:26px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--soft);font-size:12px;padding:0 10px;white-space:nowrap}
+.x:hover{border-color:var(--primary);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line2);border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;background:rgba(30,6,10,.5)}
+.chip:hover{border-color:var(--primary)}
+.chip b{color:var(--primary);margin-left:6px;font-weight:600}
+.frow{display:grid;grid-template-columns:24px minmax(0,1fr) 110px 70px;gap:12px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.frow:hover{background:var(--hover)}
+.frow .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left;color:var(--dim);font-size:11.5px}
+.frow .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+pre.map{white-space:pre-wrap;font:12.5px/1.6 ui-monospace,Consolas,monospace;color:var(--soft);max-height:64vh;overflow:auto;margin:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.25)}
+pre.map .h{color:var(--ice);font-weight:700}pre.map .c{color:var(--primary)}
+textarea.rules{width:100%;min-height:420px;font:12.5px/1.5 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:12px;resize:vertical}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--soft)}
+.sw i{width:34px;height:18px;border-radius:10px;background:var(--line2);position:relative;transition:.2s}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on i{background:var(--primary)}.sw.on i::after{left:18px}
+.note{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:22px 20px minmax(0,1fr) 0 150px 0}.row>:nth-child(4),.row>:nth-child(6){display:none}}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<script src="/nav.js"></script>
+<main>
+  <section class="tiles">
+    <div class="panel tile"><div class="l">Бөлінбеген</div><div class="v num" id="t-loose">…</div><div class="s" id="t-loose-s">Downloads түбінде</div></div>
+    <div class="panel tile"><div class="l">Санаттарда</div><div class="v num" id="t-sorted">…</div><div class="s" id="t-sorted-s"></div></div>
+    <div class="panel tile"><div class="l">Карта</div><div class="v" id="t-map" style="font-size:20px">…</div><div class="s">~/КАРТА.md — AI алдымен осыны оқиды</div></div>
+    <div class="panel tile"><div class="l">Автомат реттеу</div>
+      <div class="act" style="margin-top:12px"><label class="sw" id="auto"><i></i><span>өшік</span></label></div>
+      <div class="s" style="margin-top:8px">Қосулы болса, жаңа файл 10 мин тыныш тұрғаннан кейін санатына өзі көшеді</div></div>
+  </section>
+
+  <div class="tabs" id="tabs">
+    <button data-t="tidy" class="on">Реттеу <b id="b-tidy"></b></button><button data-t="find">Іздеу</button><button data-t="map">Карта</button><button data-t="rules">Ережелер</button>
+  </div>
+
+  <section class="panel" id="p-tidy">
+    <div class="bar2">
+      <button class="btn go" id="apply">Белгіленгенді реттеу</button>
+      <button class="btn sm" id="undo" title="Соңғы реттеуді қайтару">↶ Қайтару</button>
+      <button class="btn sm" id="reload">Жаңарту</button>
+      <span class="grow"></span><small class="mu" id="tidy-sub"></small>
+    </div>
+    <div class="list" id="tlist"></div>
+    <div class="grp" style="margin-top:18px">Санат папкалары</div>
+    <div class="chips" id="folders"></div>
+    <p class="note">Файлдар тек сол папканың ішіндегі санат папкасына жылжиды, ештеңе өшірілмейді. «↶ Қайтару» соңғы реттеуді толық кері қайтарады. 🔒 құпия файлдар (backup-code, пароль…) өздігінен жылжымайды. ⏳ — әлі жүктеліп жатуы мүмкін.</p>
+  </section>
+
+  <section class="panel" id="p-find" hidden>
+    <div class="bar2"><label class="find"><span style="color:var(--primary)">⌕</span><input id="fq" placeholder="Файл не папка аты, бірнеше сөз болады: kafe app.js" autocomplete="off"></label>
+      <button class="btn sm" id="reindex">Индексті жаңарту</button><span class="grow"></span><small class="mu" id="find-sub"></small></div>
+    <div class="list" id="flist"><div class="empty">Жобалар, құжаттар, Downloads, медиа мен Obsidian бойынша іздейді (node_modules, .git, build т.б. кірмейді).<br>Терминалда: <kbd>lamo find сөз</kbd></div></div>
+  </section>
+
+  <section class="panel" id="p-map" hidden>
+    <div class="bar2"><button class="btn go" id="mapbuild">Картаны қазір жаңарту</button><button class="btn sm" id="mapopen">Папкада ашу</button>
+      <span class="grow"></span><small class="mu" id="map-sub"></small></div>
+    <pre class="map" id="map"></pre>
+    <p class="note">Lamo картаны өзі жаңартады: жаңа жоба, папка немесе реттеу болса бір минут ішінде. Жоба сипаттамасы Obsidian жазбасынан (`&gt; …` жолы) алынады. «Қолмен жазылған» бөлімі өшірілмейді. Терминалда: <kbd>lamo map</kbd></p>
+  </section>
+
+  <section class="panel" id="p-rules" hidden>
+    <div class="bar2"><button class="btn go" id="rsave">Сақтау</button><span class="grow"></span><small class="mu">%LOCALAPPDATA%\Lamo\organize_rules.json</small></div>
+    <textarea class="rules" id="rules" spellcheck="false"></textarea>
+    <p class="note"><b>roots</b> — реттелетін папкалар. <b>categories</b> ретімен тексеріледі: алдымен <b>words</b> (атында осы сөз болса), сосын <b>ext</b> (кеңейтім). Ешқайсысына сай келмесе, файл <b>fallback</b> санатына барады. Сай келмеген папкалар өздігінен жылжымайды. <b>secret_words</b> — құпия деп белгілеу.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SZ = b => b == null ? '' : b >= 2 ** 30 ? `${(b / 2 ** 30).toFixed(1)} ГБ` : b >= 2 ** 20 ? `${Math.round(b / 2 ** 20)} МБ` : b >= 1024 ? `${Math.round(b / 1024)} КБ` : `${b} Б`;
+const MON = ['қаң','ақп','нау','сәу','мам','мау','шіл','там','қыр','қаз','қар','жел'];
+const dt = t => { if (!t) return ''; const d = new Date(t * 1000); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const ago = t => { if (!t) return '—'; const m = Math.round((Date.now() / 1000 - t) / 60); return m < 1 ? 'жаңа ғана' : m < 60 ? `${m} мин бұрын` : m < 1440 ? `${Math.round(m / 60)} сағ бұрын` : dt(t); };
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2800); }
+const post = (u, b) => fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Claude-Sessions': '1' }, body: JSON.stringify(b || {}) }).then(r => r.json()).catch(() => ({ ok: false }));
+const get = u => fetch(u).then(r => r.json());
+const icon = (name, dir) => dir ? '📁' : /\.(png|jpe?g|gif|webp|svg|heic|bmp)$/i.test(name) ? '🖼' : /\.(zip|rar|7z|exe|msi|apk|iso)$/i.test(name) ? '📦' : /\.(mp4|mov|mkv|mp3|wav|m4a)$/i.test(name) ? '🎞' : /\.(pdf|docx?|pptx?|xlsx?|txt|md|csv)$/i.test(name) ? '📄' : '·';
+
+/* ---------- табтар ---------- */
+let tab = 'tidy';
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  for (const t of ['tidy', 'find', 'map', 'rules']) $('#p-' + t).hidden = t !== tab;
+  if (tab === 'map') loadMap();
+  if (tab === 'rules') loadRules();
+  if (tab === 'find') $('#fq').focus();
+  history.replaceState(null, '', '#' + tab);
+});
+
+/* ---------- реттеу ---------- */
+let P = null, pick = {};   // pick[path] = {on, cat}
+async function loadPlan() {
+  P = await get('/api/files/plan');
+  for (const i of P.items) if (!pick[i.path]) pick[i.path] = { on: !!i.cat && !i.secret && !i.fresh, cat: i.cat || '' };
+  for (const k of Object.keys(pick)) if (!P.items.some(i => i.path === k)) delete pick[k];
+  renderPlan();
+}
+function renderPlan() {
+  const items = P.items, sorted = P.folders.reduce((a, f) => a + f.count, 0);
+  $('#t-loose').textContent = items.length;
+  $('#t-loose-s').textContent = items.length ? `${P.roots.map(r => r.split('\\').pop()).join(', ')} түбінде` : 'бәрі орнында ✓';
+  $('#t-sorted').textContent = sorted;
+  $('#t-sorted-s').textContent = `${P.folders.length} санат папкасында`;
+  $('#t-map').textContent = P.map_time ? ago(P.map_time) : 'жоқ';
+  $('#b-tidy').textContent = items.length || '';
+  const sw = $('#auto'); sw.classList.toggle('on', P.auto); sw.querySelector('span').textContent = P.auto ? 'қосулы' : 'өшік';
+  $('#undo').disabled = !P.can_undo;
+  const n = Object.values(pick).filter(x => x.on && x.cat).length;
+  $('#apply').disabled = !n; $('#apply').textContent = n ? `Белгіленгенді реттеу (${n})` : 'Реттейтін ештеңе жоқ';
+  $('#tidy-sub').textContent = items.length ? `${items.length} элемент` : '';
+  if (!items.length) $('#tlist').innerHTML = '<div class="empty">Downloads таза — бәрі санатында ✓</div>';
+  else {
+    const opts = c => `<option value="">— санаты жоқ —</option>` + P.categories.map(x => `<option${x === c ? ' selected' : ''}>${esc(x)}</option>`).join('');
+    const groups = {};
+    for (const i of items) (groups[pick[i.path].cat || ''] ||= []).push(i);
+    $('#tlist').innerHTML = Object.keys(groups).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b)).map(g =>
+      `<div class="grp"><b>${esc(g || 'Санаты анықталмады')}</b> ${groups[g].length}</div>` + groups[g].map(i => {
+        const s = pick[i.path];
+        return `<div class="row${s.on ? '' : ' off'}" data-p="${esc(i.path)}">
+          <input type="checkbox" ${s.on ? 'checked' : ''} ${s.cat ? '' : 'disabled'}>
+          <span class="ico">${icon(i.name, i.dir)}</span>
+          <div class="nm" title="${esc(i.path)}">${esc(i.name)}${i.secret ? '<span class="badge sec">🔒 құпия</span>' : ''}${i.fresh ? '<span class="badge new">⏳ жаңа</span>' : ''}<small>${esc(i.root)}</small></div>
+          <span class="mu">${i.dir ? 'папка' : SZ(i.size)}</span>
+          <select class="cat">${opts(s.cat)}</select>
+          <span class="mu" style="text-align:right">${dt(i.mtime)}</span></div>`;
+      }).join('')).join('');
+  }
+  $('#folders').innerHTML = P.folders.map(f => `<span class="chip" data-o="${esc(f.root + '\\' + f.name)}">${esc(f.name)}<b>${f.count}</b></span>`).join('') || '<span class="mu">Әлі жоқ — бірінші реттеуде жасалады</span>';
+}
+$('#tlist').addEventListener('change', e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const s = pick[row.dataset.p];
+  if (e.target.type === 'checkbox') s.on = e.target.checked;
+  if (e.target.tagName === 'SELECT') { s.cat = e.target.value; s.on = !!s.cat; }
+  renderPlan();
+});
+$('#folders').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) post('/api/files/open', { path: c.dataset.o }); });
+$('#apply').onclick = async () => {
+  const moves = Object.entries(pick).filter(([, s]) => s.on && s.cat).map(([path, s]) => ({ path, cat: s.cat }));
+  if (!moves.length) return;
+  $('#apply').disabled = true;
+  const r = await post('/api/files/apply', { moves });
+  toast(r.errors?.length ? `${r.moved} жылжыды, ${r.errors.length} қате` : `${r.moved} элемент санатына көшті ✓`);
+  pick = {}; loadPlan();
+};
+$('#undo').onclick = async () => { const r = await post('/api/files/undo'); toast(r.ok ? `${r.back} элемент орнына қайтты` : (r.error || 'Кейбірі қайтпады')); pick = {}; loadPlan(); };
+$('#reload').onclick = () => { pick = {}; loadPlan(); };
+$('#auto').onclick = async () => { const r = await post('/api/files/auto', { on: !P.auto }); P.auto = r.auto; renderPlan(); toast(r.auto ? 'Автомат реттеу қосылды' : 'Автомат реттеу өшірілді'); };
+
+/* ---------- іздеу ---------- */
+let fT = 0;
+$('#fq').addEventListener('input', () => { clearTimeout(fT); fT = setTimeout(doFind, 200); });
+async function doFind() {
+  const q = $('#fq').value.trim();
+  if (!q) return;
+  const t = performance.now(), r = await get('/api/files/find?n=60&q=' + encodeURIComponent(q));
+  if (q !== $('#fq').value.trim()) return;
+  $('#find-sub').textContent = `${r.items.length} нәтиже · ${Math.round(performance.now() - t)} мс`;
+  $('#flist').innerHTML = r.items.length ? r.items.map(i => {
+    const parts = i.path.split('\\'), name = parts.pop();
+    return `<div class="frow" data-o="${esc(i.path)}" title="${esc(i.path)}"><span class="ico">${icon(name, i.dir)}</span>
+      <div style="min-width:0"><div class="n">${esc(name)}</div><div class="p">&lrm;${esc(parts.join('\\'))}</div></div>
+      <span class="mu">${i.dir ? 'папка' : dt(i.mtime)}</span><button class="x">Ашу</button></div>`;
+  }).join('') : '<div class="empty">Табылмады. Жаңа файл болса — «Индексті жаңарту».</div>';
+}
+$('#flist').addEventListener('click', e => { const r = e.target.closest('.frow'); if (r && e.target.closest('.x')) post('/api/files/open', { path: r.dataset.o }); });
+$('#flist').addEventListener('dblclick', e => { const r = e.target.closest('.frow'); if (r) post('/api/files/open', { path: r.dataset.o }); });
+$('#reindex').onclick = async () => { $('#reindex').disabled = true; const r = await post('/api/files/reindex'); $('#reindex').disabled = false; toast(`Индекс: ${r.count ?? '?'} элемент`); doFind(); };
+
+/* ---------- карта ---------- */
+let mapPath = '';
+async function loadMap() {
+  const r = await get('/api/files/map'); mapPath = r.path;
+  $('#map-sub').textContent = r.mtime ? `${r.path} · ${ago(r.mtime)}` : 'әлі жасалмаған';
+  $('#map').innerHTML = esc(r.text || 'Карта жоқ — «Картаны қазір жаңарту» бас.').split('\n').map(l =>
+    /^#/.test(l) ? `<span class="h">${l}</span>` : l.replace(/`([^`]+)`/g, '<span class="c">$1</span>')).join('\n');
+}
+$('#mapbuild').onclick = async () => { await post('/api/files/map'); toast('Карта жаңартылды'); loadMap(); loadPlan(); };
+$('#mapopen').onclick = () => mapPath && post('/api/files/open', { path: mapPath });
+
+/* ---------- ережелер ---------- */
+async function loadRules() { $('#rules').value = JSON.stringify(await get('/api/files/rules'), null, 2); }
+$('#rsave').onclick = async () => {
+  let rules; try { rules = JSON.parse($('#rules').value); } catch (e) { return toast('JSON қате: ' + e.message); }
+  const r = await post('/api/files/rules', { rules });
+  toast(r.ok ? 'Ережелер сақталды' : ('Қате: ' + (r.error || ''))); if (r.ok) { pick = {}; loadPlan(); }
+};
+
+const h = location.hash.slice(1);
+if (['find', 'map', 'rules'].includes(h)) document.querySelector(`#tabs [data-t="${h}"]`).click();
+loadPlan();
+setInterval(() => { if (tab === 'tidy' && !document.hidden) loadPlan(); }, 30000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* Lamo — ортақ стиль «Holo Core»: терең көк фон, шыны панельдер, көк жарқырау, Bahnschrift. */
+:root{color-scheme:dark;
+--bg:#0b0204;--panel:#1a0508;--panel2:#240810;--hover:rgba(255,59,78,.07);--raise:#320b14;
+--line:rgba(255,59,78,.13);--line2:rgba(255,59,78,.24);--line3:rgba(255,59,78,.55);
+--ink:#fff0f1;--soft:#e0b4b9;--muted:#b47c83;--dim:#7c4b52;
+--primary:#ff3b4e;--on-primary:#1a0205;--ice:#ffd0d5;--glow:0 0 18px rgba(255,59,78,.35);
+--acc:#ffc24d;--ok:#ff3b4e;--amber:#ff8a3d;
+--r:12px;--r2:14px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 55%,#2a0810 0,var(--bg) 65%) fixed var(--bg);color:var(--ink);font:14px/1.5 Bahnschrift,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 100%;opacity:.45;-webkit-mask:radial-gradient(circle at 50% 55%,#000 10%,transparent 72%);mask:radial-gradient(circle at 50% 55%,#000 10%,transparent 72%)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--line3);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.grow{flex:1}
+[hidden]{display:none!important}
+kbd{font:600 11px/1 inherit;color:var(--muted);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:2px 5px;background:var(--panel2)}
+
+/* ішкі беттердің жоғарғы жолы (Жүйе, Токендер) */
+.top{display:flex;align-items:center;gap:14px;padding:6px 30px}
+.top h1{margin:0;font-size:13px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--primary)}
+.back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--soft);font-size:13px;font-weight:600}
+.back:hover{background:var(--raise);color:var(--ink)}
+.top .sub{color:var(--muted);font-size:13px}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);border-radius:10px;padding:0 12px;height:34px;font-size:13px;font-weight:600;color:var(--soft);transition:background-color .15s,color .15s}
+.btn:hover{background:var(--raise);color:var(--ink)}
+.btn.go{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.go:hover{background:var(--ice);box-shadow:var(--glow)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px;border-radius:8px}
+
+.panel{background:linear-gradient(180deg,rgba(60,12,20,.5),rgba(24,4,8,.5));border:1px solid var(--line);border-radius:var(--r2);padding:14px 18px;backdrop-filter:blur(8px);position:relative}
+.panel::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--primary),transparent);opacity:.8}
+.panel h2,.h2{margin:0 0 12px;font-size:11.5px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--primary);display:flex;align-items:center;gap:10px}
+.panel h2 small,.h2 small{font-weight:400;color:var(--dim);font-size:11.5px;letter-spacing:.04em;text-transform:none}
+.tile .l{font-size:11px;color:var(--soft);letter-spacing:.2em;text-transform:uppercase}
+.tile .v{font-size:30px;font-weight:400;line-height:1.2;color:var(--ice);text-shadow:0 0 16px rgba(255,59,78,.45)}
+.tile .v small{font-size:13px;color:var(--muted);margin-left:2px;font-weight:600}
+.tile .s{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.warn .v{color:var(--amber)}
+.tile.hot .v{color:var(--acc);text-shadow:0 0 14px rgba(255,194,77,.5)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{overflow:hidden;text-overflow:ellipsis;max-width:0;width:60%;color:var(--soft)}
+td.n{text-align:right}
+
+details.fold>summary,details.more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:4px 0;list-style-position:inside}
+details.fold>summary:hover,details.more>summary:hover{color:var(--ink)}
+details.fold>summary b,details.more>summary b{color:var(--soft)}
+
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot{box-shadow:0 0 8px currentColor}.dot.ok{background:var(--ok);color:var(--ok)}.dot.cut{background:var(--acc);color:var(--acc)}.dot.live{background:var(--ice);color:var(--primary)}
+.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.live.off i{background:var(--muted)}
+
+.tip{position:fixed;pointer-events:none;background:var(--raise);color:var(--ink);border:1px solid var(--line2);padding:6px 10px;border-radius:10px;font-size:12.5px;opacity:0;z-index:9;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(8px);background:var(--raise);color:var(--ink);border:1px solid var(--line2);padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.6);font-weight:600;font-size:13px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#4a1018;border-radius:10px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#6a1622}
+/* Windows-та «Анимация эффектілері» өшік болса да Lamo анимациялары жұмыс істей береді (prefers-reduced-motion ескерілмейді) */
+
+/* ортақ навигация: сол жақта лого, ортада беттер, оң жақта сағат */
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px;padding:0 30px;flex-shrink:0;
+  position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(11,2,4,.92),rgba(11,2,4,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
+.nav.stuck{border-bottom-color:var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.nav .brand{font-size:15px;letter-spacing:.5em;color:var(--ice);text-shadow:0 0 12px var(--primary);justify-self:start}
+.pages{display:flex;gap:2px;border:1px solid var(--line);border-radius:30px;padding:4px;background:rgba(30,6,10,.6)}
+.pages a{padding:7px 20px;border-radius:30px;font-size:13px;letter-spacing:.06em;color:var(--soft);white-space:nowrap;transition:background-color .15s,color .15s,box-shadow .15s}
+.pages a:hover{color:var(--ink)}
+.pages a.on{background:rgba(255,59,78,.18);color:var(--ice);box-shadow:inset 0 0 0 1px var(--primary),var(--glow)}
+.nav .clock{justify-self:end;text-align:right;color:var(--soft);font-size:12px;line-height:1.25}
+.nav .clock b{display:block;font-size:22px;font-weight:400;color:var(--ice);letter-spacing:.1em}
+@media(max-width:760px){.nav{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:0 14px}.nav .clock{display:none}.pages{justify-self:end;max-width:100%;overflow-x:auto;scrollbar-width:none}.pages a{padding:6px 11px}.nav .brand{letter-spacing:.3em}}
+@media(max-width:560px){.nav .brand{display:none}.nav{grid-template-columns:minmax(0,1fr)}.pages{justify-self:stretch}.pages a{padding:6px 9px;font-size:12px}}
+
+/* ортақ «өзек» шеңбері (ring.js). .core ішінде svg + .mid (ортасы) + .sat (серіктер).
+   Ортадағы мәтін шеңбердің ішкі дискісіне сыяды: өлшем — контейнер еніне және биіктікке қарай. */
+.core{position:relative;display:grid;place-items:center;min-height:0;container-type:inline-size}
+.core>*{--cs:min(100cqi,60vh)}
+.core svg{width:var(--cs);height:auto;overflow:visible}
+.lr-spin{transform-origin:200px 200px;animation:spin 40s linear infinite}
+.lr-spin2{transform-origin:200px 200px;animation:spin 26s linear infinite reverse}
+.lr-radar{transform-origin:200px 200px;animation:spin 6s linear infinite}
+.lr-pulse{transform-origin:200px 200px;animation:pulse 4s ease-out infinite}
+.lr-pulse.p2{animation-delay:2s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%{transform:scale(.55);opacity:.7}100%{transform:scale(1);opacity:0}}
+.mid{position:absolute;text-align:center;width:calc(var(--cs) * .42);display:flex;flex-direction:column;align-items:center}
+.mid .l{font-size:calc(var(--cs) * .026);letter-spacing:.18em;color:var(--soft);text-transform:uppercase;white-space:nowrap}
+.mid .l b{color:var(--ice);font-weight:400}
+.mid .v{font-size:calc(var(--cs) * .14);line-height:1.05;color:var(--ice);text-shadow:0 0 30px var(--primary);white-space:nowrap}
+.mid .v small{font-size:.32em;color:var(--primary);letter-spacing:.04em;margin-left:3px}
+.mid .s{font-size:calc(var(--cs) * .024);color:var(--dim);margin-top:4px;white-space:nowrap}
+.clockface .v{font-size:calc(var(--cs) * .13)}
+.clockface .v small{vertical-align:.9em}
+.clockface .v i{font-style:normal;animation:colon 1s steps(1) infinite}
+@keyframes colon{50%{opacity:.25}}
+.sweep{transform-origin:200px 200px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.sat{position:absolute;text-align:center;font-size:10.5px;letter-spacing:.2em;color:var(--soft);text-transform:uppercase;padding:4px 8px;border-radius:10px;transition:background-color .15s}
+a.sat:hover{background:var(--hover)}
+.sat b{display:block;text-transform:none;font-size:30px;font-weight:400;color:var(--ink);letter-spacing:0;line-height:1.2}
+.sat.hot b{color:var(--acc);text-shadow:0 0 14px var(--acc)}
+.sat.s1{top:4%;left:2%}.sat.s2{top:4%;right:2%}.sat.s3{bottom:3%;left:2%}.sat.s4{bottom:3%;right:2%}
+/* ішкі беттердің жоғарғы бөлігі: сол жақта шеңбер, оң жақта көрсеткіштер */
+.hero{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);gap:28px;align-items:center}
+.hero .core{height:min(62vh,560px)}
+.hero .core>*{--cs:min(100cqi,62vh,560px)}
+.hero .side{display:grid;gap:12px;align-content:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.hero .core{height:360px}.hero .core>*{--cs:340px}}
+
+/* пернетақта: Tab-пен таңдалған элемент анық көрінсін */
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;box-shadow:0 0 0 4px rgba(255,59,78,.18)}
+[data-kf]:focus-visible{outline-offset:-2px;background:var(--hover)}
+.pages a:focus-visible{outline-offset:-2px}
+input:focus-visible,textarea:focus-visible{outline:0;box-shadow:none}
+.khelp{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(5,0,2,.6);outline:0}
+.khelp .kbox{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px 20px;min-width:min(460px,92vw);box-shadow:var(--glow)}
+.khelp h3{margin:0 0 10px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);font-weight:500}
+.khelp .kr{display:grid;grid-template-columns:190px 1fr;gap:12px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line)}
+.khelp .kr kbd{justify-self:start;font-size:11.5px}
+.khelp p{margin:10px 0 0;color:var(--dim);font-size:12px}
+
+/* Ctrl+K — жалпы іздеу */
+.kpal{position:fixed;inset:0;z-index:95;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;background:rgba(5,0,2,.55);backdrop-filter:blur(2px);animation:kpIn .12s ease-out}
+.kp-box{width:min(640px,92vw);max-height:70vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--glow),0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+.kp-in{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.kp-in span{color:var(--primary);font-size:18px}
+.kp-in input{flex:1;background:none;border:0;outline:0;font-size:16px;color:var(--ink)}
+.kp-list{overflow-y:auto;padding:6px}
+.kp-g{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--primary);padding:10px 10px 4px}
+.kp-it{display:flex;flex-direction:column;padding:7px 10px;border-radius:8px;cursor:pointer}
+.kp-it b{font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-it small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-it.on{background:var(--raise);box-shadow:inset 2px 0 0 var(--primary)}
+.kp-wait{color:var(--dim);padding:10px;font-size:13px}
+.kp-foot{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px}
+@keyframes kpIn{from{opacity:0}to{opacity:1}}

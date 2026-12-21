@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b0204%22/%3E%3Cpath d=%22M32 16 48 32 32 48 16 32Z%22 fill=%22%23ff3b4e%22/%3E%3C/svg%3E">
+<title>Диск — Lamo</title>
+<link rel="stylesheet" href="/lamo.css">
+<style>
+main{padding:8px 30px 30px;display:grid;gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile .bar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:8px;overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--primary)}
+.tile .act{margin-top:8px;display:flex;gap:6px}
+.tabs{display:flex;gap:2px;border:1px solid var(--line);border-radius:12px;padding:3px;background:rgba(30,6,10,.6);width:max-content;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--soft);padding:7px 16px;border-radius:9px;font-size:13px;white-space:nowrap}
+.tabs button.on{background:rgba(255,59,78,.18);color:var(--ice);box-shadow:inset 0 0 0 1px var(--primary)}
+.tabs button b{font-weight:400;color:var(--dim);margin-left:6px}
+.bar2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.find{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(30,6,10,.6);min-width:220px}
+.find:focus-within{border-color:var(--primary)}
+.find input{flex:1;border:0;background:none;outline:0}
+.seg{display:flex;border:1px solid var(--line2);border-radius:10px;padding:2px}
+.seg button{border:0;background:none;color:var(--soft);padding:5px 12px;border-radius:8px;font-size:12.5px}
+.seg button.on{background:rgba(255,59,78,.18);color:var(--ice);box-shadow:inset 0 0 0 1px var(--primary)}
+.crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;font-size:13px}
+.crumbs a{padding:3px 8px;border-radius:7px;color:var(--soft);cursor:pointer}
+.crumbs a:hover{background:var(--hover);color:var(--ink)}
+.crumbs a:last-child{color:var(--ice)}
+.crumbs span{color:var(--dim)}
+.list{max-height:min(620px,64vh);overflow-y:auto;margin:0 -8px;padding:0 8px}
+.row{display:grid;grid-template-columns:24px minmax(0,2fr) minmax(150px,1.3fr) 60px 90px 150px;gap:12px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.row.head{position:sticky;top:0;background:var(--panel);z-index:1;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.row.head span[data-s]{cursor:pointer}.row.head span[data-s]:hover{color:var(--ink)}
+.row.head span.on{color:var(--primary)}
+.row.it:hover{background:var(--hover)}
+.row.it.dir .nm{cursor:pointer}
+.row.it.dir .nm:hover{color:var(--ice);text-decoration:underline;text-decoration-color:var(--primary);text-underline-offset:3px}
+.ico{width:22px;height:22px;display:grid;place-items:center;color:var(--primary);font-size:14px}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.nm small.what{color:var(--soft);font-style:normal}
+.nm small.what::before{content:"ⓘ ";color:var(--primary)}
+.nm small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sz{display:flex;align-items:center;gap:8px}
+.sz i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,#7a1422,var(--primary));box-shadow:0 0 6px rgba(255,59,78,.45);flex-shrink:0}
+.sz span{white-space:nowrap}
+.mu{color:var(--muted);font-size:12px;white-space:nowrap}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.x{height:26px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--soft);font-size:12px;padding:0 10px;white-space:nowrap}
+.x:hover{border-color:var(--primary);color:var(--ink)}
+.x.sure{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:var(--glow)}
+.x:disabled{opacity:.45;cursor:default}
+.lock{color:var(--dim);font-size:12px}
+.note{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.newb{font-size:10px;padding:1px 5px;border-radius:4px;background:var(--accent,#3b82f6);color:#fff;font-weight:600;vertical-align:1px}
+.scanbox{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--soft)}
+.spin{width:12px;height:12px;border:2px solid var(--line2);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.empty .btn{margin-top:10px}
+.prow{grid-template-columns:24px minmax(0,2fr) minmax(150px,1.2fr) 110px 150px}
+.crow{grid-template-columns:24px minmax(0,2fr) minmax(150px,1.2fr) 90px 150px}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:20px minmax(0,1fr) 120px 0 0 120px}.row>:nth-child(4),.row>:nth-child(5){display:none}}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<script src="/nav.js"></script>
+<script src="/ring.js"></script>
+<main>
+  <section class="hero">
+    <div class="core"><svg viewBox="0 0 400 400" id="ring"></svg>
+      <div class="mid"><div class="l" id="r-l">C: бос</div><div class="v num" id="r-v">…</div><div class="s" id="r-s"></div></div></div>
+    <div class="side">
+      <div class="panel"><p class="lead" id="lead" style="margin:0">Есептеліп жатыр…</p></div>
+      <section class="tiles" id="tiles"></section>
+    </div>
+  </section>
+
+  <div class="tabs" id="tabs">
+    <button data-t="files" class="on">Папкалар</button><button data-t="big">Ең үлкен файлдар</button><button data-t="cache">Кэш <b id="t-cache"></b></button><button data-t="progs">Бағдарламалар <b id="t-progs"></b></button>
+  </div>
+
+  <section class="panel" id="p-files">
+    <div class="bar2"><div class="crumbs" id="crumbs"></div><span class="grow"></span>
+      <span class="scanbox" id="scanbox"></span>
+      <button class="btn sm" id="up" title="Жоғары (Backspace)">↑ Жоғары</button>
+      <button class="btn sm go" id="scan">Сканерлеу</button></div>
+    <div class="bar2"><label class="find"><span style="color:var(--primary)">⌕</span><input id="fq" placeholder="Осы папкадан іздеу…" autocomplete="off"></label></div>
+    <div class="list"><div class="row head" id="fhead"><span></span><span data-s="name">Аты</span><span data-s="size" class="on">Өлшемі ↓</span><span>%</span><span data-s="files">Файл</span><span data-s="mtime" style="text-align:right">Өзгерген</span></div><div id="flist"></div></div>
+    <p class="note">«Жою» — Себетке жібереді, қайтаруға болады. Windows, Program Files, профиль папкалары және Lamo-ның өзі қорғалған (🔒).</p>
+  </section>
+
+  <section class="panel" id="p-big" hidden>
+    <h2>Ең үлкен файлдар<span class="grow"></span><small id="big-sub"></small></h2>
+    <div class="list"><div id="blist"></div></div>
+  </section>
+
+  <section class="panel" id="p-cache" hidden>
+    <h2>Кэш және уақытша файлдар<span class="grow"></span><small id="cache-sub"></small></h2>
+    <div class="list"><div id="clist"></div></div>
+    <p class="note">«Тазалау» — кэш ішіндегі файлдарды біржола жояды (Себетке түспейді). Ашық бағдарламалар ұстап тұрған файлдар қалады. Бағдарламалар кэшті керек кезде қайта жасайды.</p>
+  </section>
+
+  <section class="panel" id="p-progs" hidden>
+    <div class="bar2"><label class="find"><span style="color:var(--primary)">⌕</span><input id="pq" placeholder="Бағдарлама іздеу…" autocomplete="off"></label>
+      <div class="seg" id="psort"><button data-s="size" class="on">Өлшемі</button><button data-s="name">Аты</button><button data-s="date">Орнатылған күні</button></div>
+      <span class="grow"></span><small class="mu" id="prog-sub"></small></div>
+    <div class="list"><div id="plist"></div></div>
+    <p class="note">«Жою» — бағдарламаның өз жою терезесін ашады, растауды сол терезе сұрайды. Өлшемін бағдарламаның өзі хабарлайды, кейбірінде жоқ.</p>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SZ = b => b == null ? '—' : b >= 2 ** 40 ? `${(b / 2 ** 40).toFixed(2)} ТБ` : b >= 2 ** 30 ? `${(b / 2 ** 30).toFixed(b >= 100 * 2 ** 30 ? 0 : 1)} ГБ` : b >= 2 ** 20 ? `${Math.round(b / 2 ** 20)} МБ` : b >= 1024 ? `${Math.round(b / 1024)} КБ` : `${b} Б`;
+const MON = ['қаң','ақп','нау','сәу','мам','мау','шіл','там','қыр','қаз','қар','жел'];
+const dt = t => { if (!t) return ''; const d = new Date(t * 1000); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+const N = n => n == null ? '' : n.toLocaleString('ru-RU');
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2800); }
+async function post(url, body) { return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Claude-Sessions': '1' }, body: JSON.stringify(body || {}) }).then(r => r.json()).catch(() => ({ ok: false })); }
+const get = u => fetch(u).then(r => r.json());
+
+/* екі рет басу = растау (4 с ішінде) */
+let sure = null, sureT = 0;
+function confirm2(key, btn, label) {
+  if (sure === key && Date.now() - sureT < 4000) { sure = null; return true; }
+  document.querySelectorAll('.x.sure').forEach(b => { b.classList.remove('sure'); b.textContent = b.dataset.l; });
+  sure = key; sureT = Date.now(); btn.dataset.l = btn.textContent; btn.textContent = label || 'Растау?'; btn.classList.add('sure');
+  setTimeout(() => { if (sure === key && btn.isConnected) { btn.classList.remove('sure'); btn.textContent = btn.dataset.l; sure = null; } }, 4000);
+  return false;
+}
+
+/* ---------- жоғарғы бөлік: дискілер ---------- */
+let drives = [], cacheTotal = null, bin = null, scan = null;
+function renderTop() {
+  if (!drives.length) return;
+  const c = drives.find(d => d.root === 'C:\\') || drives[0];
+  LamoRing.draw($('#ring'), { gauges: drives.slice(0, 4).map(d => ({ v: d.pct, label: d.root.replace('\\', '') })) });
+  const [v, u] = SZ(c.free).split(' ');
+  $('#r-l').textContent = `${c.root.replace('\\', '')} бос`; $('#r-v').innerHTML = `${v}<small>${u}</small>`;
+  $('#r-s').textContent = `${SZ(c.used)} / ${SZ(c.total)} толы`;
+  $('#lead').innerHTML = c.pct >= 90 ? `<span class="hot" style="color:var(--acc)">▲ ${c.root.replace('\\', '')} дискі ${c.pct}% толы</span> — кэшті тазалау не үлкен файлдарды жою орын босатады`
+    : `${c.root.replace('\\', '')} дискі ${c.pct}% толы, <b>${SZ(c.free)}</b> бос`;
+  const tile = (l, v, s, pct, act) => `<div class="panel tile ${pct >= 90 ? 'hot' : ''}"><div class="l">${l}</div><div class="v num">${v}</div><div class="s">${s}</div>${pct != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}${act || ''}</div>`;
+  $('#tiles').innerHTML = drives.map(d => tile(`Диск ${d.root.replace('\\', '')}`, SZ(d.free), `бос · ${SZ(d.used)} / ${SZ(d.total)} толы`, d.pct)).join('') +
+    tile('Кэш', cacheTotal == null ? '…' : SZ(cacheTotal), 'тазалауға болады', null, `<div class="act"><button class="btn sm" data-go="cache">Көру →</button></div>`) +
+    tile('Себет', bin?.size == null ? '…' : SZ(bin.size), bin?.items != null ? `${N(bin.items)} нәрсе` : '', null, bin?.size ? `<div class="act"><button class="x" data-bin>Босату</button></div>` : '') +
+    tile('Сканер', scan?.state === 'done' ? `${N(scan.files)}` : scan?.state === 'scanning' ? '…' : '—', scan?.state === 'done' ? `файл · ${SZ(scan.bytes)} · ${scan.secs} с` : scan?.state === 'scanning' ? `${N(scan.files)} файл оқылды` : 'әлі сканерленбеген', null);
+}
+$('#tiles').addEventListener('click', async ev => {
+  const g = ev.target.closest('[data-go]'); if (g) return tab(g.dataset.go);
+  const b = ev.target.closest('[data-bin]'); if (!b) return;
+  if (!confirm2('bin', b, 'Біржола? Растау')) return;
+  const r = await post('/api/disk/empty-bin'); toast(r.ok ? `Себет босатылды: ${SZ(r.freed)}` : 'Босатылмады'); loadCaches(); loadDrives();
+});
+async function loadDrives() { const r = await get('/api/disk/drives'); drives = r.drives; scan = r.scan; renderTop(); scanUI(); }
+
+/* ---------- қойындылар ---------- */
+let curTab = 'files';
+function tab(t) {
+  curTab = t; $('#tabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  for (const k of ['files', 'big', 'cache', 'progs']) $('#p-' + k).hidden = k !== t;
+  if (t === 'big') loadBig(); if (t === 'cache' && !caches) loadCaches(); if (t === 'progs' && !progs) loadProgs();
+  history.replaceState(null, '', '#' + t);
+}
+$('#tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-t]'); if (b) tab(b.dataset.t); });
+
+/* ---------- папкалар ---------- */
+let cwd = 'C:\\', listing = null, fsort = 'size', fdir = -1;
+async function ls(p) {
+  cwd = p; const r = await get('/api/disk/ls?path=' + encodeURIComponent(p));
+  if (r.error) { toast('Ашылмады: рұқсат жоқ'); return; }
+  listing = r; scan = r.scan; $('#fq').value = ''; renderFiles(); scanUI();
+}
+function crumbs() {
+  const parts = cwd.replace(/\\$/, '').split('\\'); let acc = '';
+  $('#crumbs').innerHTML = parts.map((x, i) => { acc += x + '\\'; return `<a data-p="${esc(acc)}">${esc(i ? x : x + '\\')}</a>`; }).join('<span>›</span>') +
+    (listing?.size != null ? `<span style="margin-left:10px;color:var(--soft)">${SZ(listing.size)}</span>` : '');
+}
+function renderFiles() {
+  crumbs(); if (!listing) return;
+  const q = $('#fq').value.trim().toLowerCase();
+  let it = listing.items.filter(x => !q || x.name.toLowerCase().includes(q));
+  const key = { name: x => x.name.toLowerCase(), size: x => x.size ?? -1, files: x => x.files ?? -1, mtime: x => x.mtime || 0 }[fsort];
+  it = [...it].sort((a, b) => { const A = key(a), B = key(b); return (A < B ? -1 : A > B ? 1 : 0) * fdir; });
+  const total = listing.size || it.reduce((a, x) => a + (x.size || 0), 0) || 1, mx = Math.max(1, ...it.map(x => x.size || 0));
+  $('#fhead').querySelectorAll('[data-s]').forEach(h => { const on = h.dataset.s === fsort; h.classList.toggle('on', on); h.textContent = h.textContent.replace(/ [↑↓]$/, '') + (on ? (fdir < 0 ? ' ↓' : ' ↑') : ''); });
+  const unscanned = it.some(x => x.dir && x.size == null);
+  $('#flist').innerHTML = it.slice(0, 400).map(x => `<div class="row it ${x.dir ? 'dir' : ''}" data-p="${esc(x.path)}">
+      <span class="ico">${x.dir ? '▸' : '·'}</span>
+      <span class="nm" title="${esc(x.path)}">${esc(x.name)}${x.what ? `<small class="what">${esc(x.what)}</small>` : ''}</span>
+      <span class="sz">${x.size != null ? `<i style="width:${Math.max(2, x.size / mx * 120)}px"></i>` : ''}<span class="num">${SZ(x.size)}</span></span>
+      <span class="mu num">${x.size != null ? (x.size / total * 100).toFixed(1) + '%' : ''}</span>
+      <span class="mu num">${x.dir ? N(x.files) : dt(x.mtime)}</span>
+      <span class="acts"><button class="x" data-open>Ашу</button>${x.protected ? '<span class="lock" title="Қорғалған">🔒</span>' : `<button class="x" data-del>Жою</button>`}</span></div>`).join('')
+    || '<div class="empty">Бос папка</div>';
+  if (unscanned && scan?.state !== 'scanning') $('#flist').insertAdjacentHTML('afterbegin', `<div class="note" style="margin:6px 8px">Папкалардың өлшемін көру үшін <b>Сканерлеу</b> басыңыз.</div>`);
+}
+$('#fhead').addEventListener('click', ev => { const h = ev.target.closest('[data-s]'); if (!h) return; if (fsort === h.dataset.s) fdir = -fdir; else { fsort = h.dataset.s; fdir = fsort === 'name' ? 1 : -1; } renderFiles(); });
+$('#fq').addEventListener('input', renderFiles);
+$('#crumbs').addEventListener('click', ev => { const a = ev.target.closest('[data-p]'); if (a) ls(a.dataset.p); });
+$('#up').onclick = () => { const p = cwd.replace(/\\$/, ''); const i = p.lastIndexOf('\\'); if (i > 1) ls(p.slice(0, i) + (i === 2 ? '\\' : '')); };
+async function rowAction(ev, list) {
+  const row = ev.target.closest('[data-p]'); if (!row) return;
+  const p = row.dataset.p;
+  if (ev.target.closest('[data-open]')) { post('/api/disk/open', { path: p }); return; }
+  const del = ev.target.closest('[data-del]');
+  if (del) {
+    if (!confirm2('del:' + p, del, 'Себетке? Растау')) return;
+    del.disabled = true; del.textContent = '…';
+    const r = await post('/api/disk/delete', { path: p });
+    toast(r.ok ? 'Себетке жіберілді' : (r.error || 'Жойылмады'));
+    if (r.ok) { row.remove(); loadDrives(); if (list === 'big') loadBig(); else ls(cwd); }
+    else { del.disabled = false; del.textContent = 'Жою'; }
+    return;
+  }
+  if (list === 'files' && row.classList.contains('dir') && ev.target.closest('.nm,.ico')) ls(p);
+}
+$('#flist').addEventListener('click', ev => rowAction(ev, 'files'));
+$('#flist').addEventListener('dblclick', ev => { const r = ev.target.closest('.row.dir'); if (r) ls(r.dataset.p); });
+document.addEventListener('keydown', ev => { if (curTab === 'files' && ev.key === 'Backspace' && document.activeElement.tagName !== 'INPUT') { ev.preventDefault(); $('#up').click(); } });
+
+/* ---------- сканер ---------- */
+let scanTimer = null;
+function scanUI() {
+  const s = scan || {};
+  $('#scanbox').innerHTML = s.state === 'scanning' ? `<i class="spin"></i>${N(s.files)} файл · ${SZ(s.bytes)} · ${s.secs} с`
+    : s.state === 'done' ? `✓ ${esc(s.root)} сканерленді · ${s.secs} с` : '';
+  $('#scan').textContent = s.state === 'scanning' ? 'Сканерленіп жатыр…' : s.state === 'done' ? 'Толық қайта сканерлеу' : 'Сканерлеу';
+  if (s.state === 'done' && s.at) $('#scan').title = `Индекс сақталған: ${new Date(s.at * 1000).toLocaleString()}. Жаңа бағдарламалар өзі қосылады — қайта сканерлеу міндетті емес.`;
+  if (s.state === 'scanning' && !scanTimer) scanTimer = setInterval(pollScan, 1000);
+}
+async function pollScan() {
+  scan = await get('/api/disk/status'); scanUI(); renderTop();
+  if (scan.state !== 'scanning') { clearInterval(scanTimer); scanTimer = null; ls(cwd); if (curTab === 'big') loadBig(); toast('Сканерлеу бітті'); }
+}
+$('#scan').onclick = async () => { const root = cwd.slice(0, 3); await post('/api/disk/scan', { root }); scan = { state: 'scanning', files: 0, bytes: 0, secs: 0 }; scanUI(); };
+
+/* ---------- ең үлкен файлдар ---------- */
+async function loadBig() {
+  const r = await get('/api/disk/big?n=150'), f = r.files || [];
+  $('#big-sub').textContent = f.length ? `${f.length} файл · барлығы ${SZ(f.reduce((a, x) => a + x.size, 0))}` : '';
+  const mx = Math.max(1, ...f.map(x => x.size));
+  $('#blist').innerHTML = f.map(x => `<div class="row it" data-p="${esc(x.path)}" style="grid-template-columns:24px minmax(0,2.4fr) minmax(150px,1.2fr) 150px">
+      <span class="ico">·</span><span class="nm" title="${esc(x.path)}">${esc(x.name)}${x.what ? `<small class="what">${esc(x.what)}</small>` : ''}<small>${esc(x.path.slice(0, x.path.length - x.name.length - 1))}</small></span>
+      <span class="sz"><i style="width:${Math.max(2, x.size / mx * 120)}px"></i><span class="num">${SZ(x.size)}</span></span>
+      <span class="acts"><button class="x" data-open>Көрсету</button>${x.protected ? '<span class="lock">🔒</span>' : '<button class="x" data-del>Жою</button>'}</span></div>`).join('')
+    || `<div class="empty">Алдымен «Папкалар» қойындысында <b>Сканерлеу</b> басыңыз.<br><button class="btn go sm" onclick="document.querySelector('[data-t=files]').click();document.querySelector('#scan').click()">Сканерлеу</button></div>`;
+}
+$('#blist').addEventListener('click', ev => rowAction(ev, 'big'));
+
+/* ---------- кэш ---------- */
+let caches = null;
+async function loadCaches() {
+  $('#cache-sub').textContent = 'есептеліп жатыр…';
+  const r = await get('/api/disk/caches'); caches = r.caches; bin = r.bin;
+  cacheTotal = caches.reduce((a, x) => a + x.size, 0); renderTop(); renderCaches();
+}
+function renderCaches() {
+  $('#t-cache').textContent = SZ(cacheTotal);
+  $('#cache-sub').textContent = `барлығы ${SZ(cacheTotal)}`;
+  const mx = Math.max(1, ...caches.map(x => x.size));
+  $('#clist').innerHTML = caches.map(c => `<div class="row it crow" data-id="${c.id}" data-p="${esc(c.path)}">
+      <span class="ico">◈</span><span class="nm" title="${esc(c.path)}">${esc(c.name)}<small>${esc(c.note || c.path)}</small></span>
+      <span class="sz"><i style="width:${Math.max(2, c.size / mx * 120)}px"></i><span class="num">${c.approx ? '≥ ' : ''}${SZ(c.size)}</span></span>
+      <span class="mu num">${N(c.files)} файл</span>
+      <span class="acts"><button class="x" data-open>Ашу</button><button class="x" data-clean ${c.size ? '' : 'disabled'}>Тазалау</button></span></div>`).join('') +
+    `<div class="row it crow"><span class="ico">⌫</span><span class="nm">Себет<small>Жойылған файлдар — босатқанда біржола кетеді</small></span>
+      <span class="sz"><span class="num">${SZ(bin?.size)}</span></span><span class="mu num">${N(bin?.items)}</span>
+      <span class="acts"><button class="x" data-bin2 ${bin?.size ? '' : 'disabled'}>Босату</button></span></div>`;
+}
+$('#clist').addEventListener('click', async ev => {
+  const row = ev.target.closest('.row'); if (!row) return;
+  if (ev.target.closest('[data-open]')) return post('/api/disk/open', { path: row.dataset.p });
+  const b = ev.target.closest('[data-clean]'), bb = ev.target.closest('[data-bin2]');
+  if (bb) { if (!confirm2('bin', bb, 'Біржола? Растау')) return; const r = await post('/api/disk/empty-bin'); toast(r.ok ? `Себет босатылды: ${SZ(r.freed)}` : 'Босатылмады'); loadCaches(); loadDrives(); return; }
+  if (!b) return;
+  if (!confirm2('clean:' + row.dataset.id, b, 'Біржола? Растау')) return;
+  b.disabled = true; b.textContent = '…';
+  const r = await post('/api/disk/clean', { id: row.dataset.id });
+  toast(r.ok ? `Босатылды: ${SZ(r.freed)}${r.left ? ` · ${N(r.left)} файл бос емес, қалды` : ''}` : (r.error || 'Тазаланбады'));
+  loadCaches(); loadDrives();
+});
+
+/* ---------- бағдарламалар ---------- */
+let progs = null, psort = 'size';
+async function loadProgs() { $('#prog-sub').textContent = 'жүктеліп жатыр…'; progs = (await get('/api/disk/programs')).programs; renderProgs(); }
+function renderProgs() {
+  const q = $('#pq').value.trim().toLowerCase();
+  let l = progs.filter(p => !q || `${p.name} ${p.publisher}`.toLowerCase().includes(q));
+  l = [...l].sort(psort === 'name' ? (a, b) => a.name.localeCompare(b.name) : psort === 'date' ? (a, b) => (b.date || '').localeCompare(a.date || '') : (a, b) => (b.size || 0) - (a.size || 0));
+  const total = progs.reduce((a, p) => a + (p.size || 0), 0), mx = Math.max(1, ...l.map(p => p.size || 0));
+  $('#t-progs').textContent = progs.length;
+  $('#prog-sub').textContent = `${progs.length} бағдарлама · белгілі өлшемі ${SZ(total)}`;
+  $('#plist').innerHTML = l.map(p => `<div class="row it prow" data-k="${esc(p.key)}" data-p="${esc(p.location)}">
+      <span class="ico">▣</span><span class="nm" title="${esc(p.name + (p.folders?.length ? '\n\nПапкалары:\n' + p.folders.join('\n') : ''))}">${p.new ? '<b class="newb">жаңа</b> ' : ''}${esc(p.name)}${p.what ? `<small class="what">${esc(p.what)}</small>` : ''}<small>${esc([p.publisher, p.version, p.folders?.length ? `${p.folders.length} папка · дискіде ${SZ(p.disk)}` : ''].filter(Boolean).join(' · '))}</small></span>
+      <span class="sz">${p.size ? `<i style="width:${Math.max(2, p.size / mx * 120)}px"></i>` : ''}<span class="num">${SZ(p.size)}</span></span>
+      <span class="mu num">${p.date || ''}</span>
+      <span class="acts">${p.location ? '<button class="x" data-open>Папка</button>' : ''}<button class="x" data-un>Жою</button></span></div>`).join('') || '<div class="empty">Табылмады</div>';
+}
+$('#pq').addEventListener('input', () => progs && renderProgs());
+$('#psort').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (!b) return; psort = b.dataset.s; $('#psort').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderProgs(); });
+$('#plist').addEventListener('click', async ev => {
+  const row = ev.target.closest('.row'); if (!row) return;
+  if (ev.target.closest('[data-open]')) return post('/api/disk/open', { path: row.dataset.p });
+  const b = ev.target.closest('[data-un]'); if (!b) return;
+  if (!confirm2('un:' + row.dataset.k, b, 'Растау?')) return;
+  const r = await post('/api/disk/uninstall', { key: row.dataset.k });
+  toast(r.ok ? 'Жою терезесі ашылды — сонда растаңыз' : (r.error || 'Ашылмады'));
+  setTimeout(loadProgs, 15000);
+});
+
+/* ---------- бастау ---------- */
+loadDrives(); ls('C:\\'); loadCaches();
+const h = location.hash.slice(1); if (['files', 'big', 'cache', 'progs'].includes(h)) tab(h);
+setInterval(loadDrives, 30000);
+}
+</script>
+</body>
+</html>
