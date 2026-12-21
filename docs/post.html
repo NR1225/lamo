@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Lamo — пост слайдтары</title>
+<!-- 1080×1920 слайдтар. Рендер: msedge --headless=new --window-size=1080,1920 --screenshot=s1.png "file:///…/post.html?s=1" -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#05070f}
+body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color:#eef2ff}
+.slide{position:relative;width:1080px;height:1920px;padding:120px 84px 110px;display:none;flex-direction:column;overflow:hidden;
+  background:radial-gradient(900px 700px at 10% 0%,rgba(34,211,238,.20),transparent 60%),
+             radial-gradient(900px 800px at 100% 100%,rgba(168,85,247,.24),transparent 60%),#05070f}
+.slide.on{display:flex}
+.slide:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:60px 60px;mask-image:linear-gradient(#000 0%,transparent 55%)}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:.18em;font-size:30px;color:#a5b4fc;position:relative}
+.top .pg{letter-spacing:.05em;color:#64748b;font-weight:600}
+.grad{background:linear-gradient(90deg,#22d3ee,#a78bfa 55%,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:112px;line-height:1.02;font-weight:900;letter-spacing:-.02em;margin-top:90px;position:relative}
+h2{font-size:84px;line-height:1.05;font-weight:900;letter-spacing:-.015em;margin-top:60px;position:relative}
+.sub{font-size:40px;line-height:1.35;color:#b6c2dc;margin-top:34px;font-weight:500;position:relative}
+.card{position:relative;border-radius:34px;padding:34px 38px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1.5px solid rgba(165,180,252,.22);box-shadow:0 0 0 1px rgba(0,0,0,.2),0 30px 80px -30px rgba(124,58,237,.45)}
+.pain{display:flex;flex-direction:column;gap:30px;margin-top:80px}
+.pain .card{display:flex;gap:30px;align-items:center;font-size:42px;line-height:1.25;font-weight:600}
+.ico{flex:none;width:96px;height:96px;border-radius:26px;display:grid;place-items:center;font-size:54px;
+  background:linear-gradient(145deg,rgba(34,211,238,.25),rgba(168,85,247,.25));border:1.5px solid rgba(255,255,255,.14)}
+.pain .card small{display:block;font-size:31px;color:#94a3b8;font-weight:500;margin-top:6px}
+.answer{margin-top:auto;text-align:center;position:relative}
+.answer .k{font-size:38px;color:#94a3b8;font-weight:600;letter-spacing:.04em}
+.answer .big{font-size:190px;font-weight:900;letter-spacing:.04em;line-height:1;margin-top:10px;filter:drop-shadow(0 0 40px rgba(139,92,246,.55))}
+.answer .t{font-size:44px;font-weight:700;margin-top:20px}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:50px;position:relative}
+.feats .card{padding:28px 28px 30px}
+.feats .card.w{grid-column:span 2;display:flex;gap:30px;align-items:center}
+.feats b{display:block;font-size:38px;font-weight:800;margin:14px 0 8px}
+.feats .card.w b{margin-top:0}
+.feats p{font-size:29px;line-height:1.32;color:#b6c2dc}
+.feats .ico{width:72px;height:72px;font-size:40px;border-radius:20px}
+.ais{display:flex;gap:16px;margin-top:36px;position:relative;flex-wrap:wrap}
+.pill{border-radius:999px;padding:16px 30px;font-size:32px;font-weight:700;border:1.5px solid rgba(165,180,252,.35);background:rgba(255,255,255,.05)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:70px;position:relative}
+.col{border-radius:38px;padding:44px 38px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(170deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1.5px solid rgba(165,180,252,.22)}
+.col.pro{border:2px solid transparent;background:linear-gradient(#0b0e1d,#0b0e1d) padding-box,linear-gradient(140deg,#22d3ee,#a855f7,#e879f9) border-box;box-shadow:0 0 90px -20px rgba(168,85,247,.6)}
+.col h3{font-size:62px;font-weight:900}
+.col .tag{font-size:30px;color:#94a3b8;font-weight:600;margin-bottom:26px}
+.col li{list-style:none;font-size:36px;line-height:1.3;padding:22px 0;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:16px}
+.col li:before{content:"✓";color:#22d3ee;font-weight:900}
+.col li.plus:before{content:"+";color:#e879f9}
+.col li.no{color:#475569}
+.col li.no:before{content:"—";color:#475569}
+.note{position:relative;margin-top:90px;font-size:34px;line-height:1.4;color:#b6c2dc;text-align:center}
+.steps{display:flex;flex-direction:column;gap:24px;margin-top:70px;position:relative}
+.step{display:flex;gap:30px;align-items:center}
+.num{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:48px;font-weight:900;
+  background:linear-gradient(140deg,#22d3ee,#a855f7);color:#05070f;box-shadow:0 0 40px rgba(139,92,246,.5)}
+.step .card{flex:1;font-size:39px;font-weight:700;padding:28px 34px}
+.step .card small{display:block;font-size:30px;font-weight:500;color:#94a3b8;margin-top:6px}
+code{font-family:"Cascadia Code",Consolas,monospace;color:#67e8f9;font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:56px;position:relative}
+.link{margin-top:auto;position:relative;text-align:center}
+.link .url{display:inline-block;font-size:50px;font-weight:800;padding:30px 54px;border-radius:999px;
+  border:2px solid transparent;background:linear-gradient(#0b0e1d,#0b0e1d) padding-box,linear-gradient(90deg,#22d3ee,#a855f7,#e879f9) border-box;box-shadow:0 0 80px -10px rgba(168,85,247,.65)}
+.link .s{font-size:34px;color:#94a3b8;margin-top:28px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- 1. Мәселе -->
+<section class="slide" data-s="1">
+  <div class="top"><span>LAMO</span><span class="pg">1 / 4</span></div>
+  <h1>AI-мен жұмыс<br><span class="grad">таныс па?</span></h1>
+  <div class="pain">
+    <div class="card"><div class="ico">🪟</div><div>5 терминал, 3 AI, 20 чат<small>Claude Code, Codex, Cursor — бәрі әр жерде</small></div></div>
+    <div class="card"><div class="ico">💨</div><div>Терминалды жаптың — бәрі ұмытылды<small>AI не істегенін, қай жерде тоқтағанын білмейді</small></div></div>
+    <div class="card"><div class="ico">🔍</div><div>«Кеше ана жобада не істеп едік?»<small>Ескі чаттарды ақтарып, уақыт кетеді</small></div></div>
+    <div class="card"><div class="ico">💸</div><div>Қанша токен кетті — белгісіз<small>Шығын көзге көрінбейді</small></div></div>
+  </div>
+  <div class="answer">
+    <div class="k">ШЕШІМІ</div>
+    <div class="big grad">LAMO</div>
+    <div class="t">Барлық AI сессияларың — бір жерде</div>
+  </div>
+</section>
+
+<!-- 2. Не істейді -->
+<section class="slide" data-s="2">
+  <div class="top"><span>LAMO</span><span class="pg">2 / 4</span></div>
+  <h2>Lamo <span class="grad">не істейді?</span></h2>
+  <div class="sub">AI-лардың бүкіл жұмысын жинап, есте сақтайтын қосымша.</div>
+  <div class="ais"><span class="pill">Claude Code</span><span class="pill">Codex</span><span class="pill">Cursor</span></div>
+  <div class="feats">
+    <div class="card w"><div class="ico">🧠</div><div><b>AI ұмытпайды</b><p>Не істеп жатқанын, қайда тоқтағанын, келесі қадамды өзі жазып отырады. Терминал жабылса да — жалғастырады.</p></div></div>
+    <div class="card"><div class="ico">💬</div><b>Сессиялар</b><p>Не сұрадың, қай файл өзгерді, соңғы жауап — бәрі бір тізімде</p></div>
+    <div class="card"><div class="ico">▶️</div><b>Жалғастыру</b><p>Кез келген сессияны бір батырмамен қайта бастау</p></div>
+    <div class="card"><div class="ico">📁</div><b>Жобалар</b><p>Әр жобаның жазбасы, сессиялары, бітпеген тапсырмалары</p></div>
+    <div class="card"><div class="ico">📊</div><b>Токендер</b><p>Күн сайын қанша жұмсалғаны, құны</p></div>
+    <div class="card"><div class="ico">📝</div><b>Жазбалар</b><p>Markdown жазбалар — AI да, сен де жазасың</p></div>
+    <div class="card"><div class="ico">⌨️</div><b>Ctrl + K</b><p>Сессия, жоба, жазба — бәрін бірден іздеу</p></div>
+  </div>
+</section>
+
+<!-- 3. Lamo vs Pro -->
+<section class="slide" data-s="3">
+  <div class="top"><span>LAMO</span><span class="pg">3 / 4</span></div>
+  <h2>Екі нұсқа —<br><span class="grad">өзіңе қажетін таңда</span></h2>
+  <div class="cols">
+    <div class="col">
+      <h3>Lamo</h3><div class="tag">жеңіл әрі тыныш</div>
+      <ul>
+        <li>Басты бет</li><li>Сессиялар</li><li>Жобалар</li><li>Жүйе: CPU, GPU, RAM</li><li>Токендер</li><li>Жазбалар</li>
+        <li class="no">Диск</li><li class="no">Файлдар</li>
+      </ul>
+    </div>
+    <div class="col pro">
+      <h3 class="grad">Lamo Pro</h3><div class="tag">бәрі + құралдар</div>
+      <ul>
+        <li>Lamo-ның бәрі</li>
+        <li class="plus">Диск: кэш тазалау, орын босату</li>
+        <li class="plus">Бағдарламаларды жою</li>
+        <li class="plus">Downloads-ты өзі реттейді</li>
+        <li class="plus">Файл іздеу</li>
+        <li class="plus">AI-ға компьютер картасы</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">🔒 Екеуі де тек сенің компьютеріңде жұмыс істейді.<br>Интернетке ештеңе жіберілмейді.</div>
+</section>
+
+<!-- 4. Орнату -->
+<section class="slide" data-s="4">
+  <div class="top"><span>LAMO</span><span class="pg">4 / 4</span></div>
+  <h2>Орнату —<br><span class="grad">1 минут</span></h2>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div class="card">GitHub → Releases<small>Lamo немесе Lamo Pro zip-ін жүкте</small></div></div>
+    <div class="step"><div class="num">2</div><div class="card"><code>install.cmd</code> — екі рет бас<small>Zip-ті ашқан соң</small></div></div>
+    <div class="step"><div class="num">3</div><div class="card">Рұқсат бер: Y / n<small>Әр өзгеріс алдында сұрайды</small></div></div>
+    <div class="step"><div class="num">4</div><div class="card">Claude Code-ты қайта аш<small>Болды — Lamo өзі қосылады</small></div></div>
+  </div>
+  <div class="sub" style="text-align:center;margin-top:48px">Немесе <code>PROMPT.txt</code>-ті Claude-қа бер —<br>өзі түсініп, орнатып береді 🤖</div>
+  <div class="badges"><span class="pill">Тегін</span><span class="pill">Ашық код</span><span class="pill">Python керек емес</span><span class="pill">Windows 10 / 11</span></div>
+  <div class="link">
+    <div class="url"><span class="grad">github.com/NR1225/lamo</span></div>
+    <div class="s">Сілтеме профильде 👆</div>
+  </div>
+</section>
+
+<script>
+const s = new URLSearchParams(location.search).get('s') || '1';
+document.querySelector(`[data-s="${s}"]`).classList.add('on');
+</script>
+</body>
+</html>

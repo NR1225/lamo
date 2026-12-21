@@ -2,6 +2,8 @@
 
 [English](README.md) · **Қазақша** · [Русский](README.ru.md)
 
+<p align="center"><a href="docs/cover.jpg"><img src="docs/cover-small.jpg" alt="Lamo — барлық AI сессияларың бір жерде" width="300"></a></p>
+
 Lamo — Windows-қа арналған жергілікті қосымша: барлық AI сессияларыңыз бір жерде — **Claude Code, Codex және Cursor**.
 Тек өз компьютеріңізде жұмыс істейді (`http://127.0.0.1:7777`), интернетке ештеңе жібермейді және AI агенттерге не істеп жатқанын есте сақтауға көмектеседі.
 

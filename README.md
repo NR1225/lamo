@@ -2,6 +2,8 @@
 
 **English** · [Қазақша](README.kk.md) · [Русский](README.ru.md)
 
+<p align="center"><a href="docs/cover.jpg"><img src="docs/cover-small.jpg" alt="Lamo — all your AI sessions in one place" width="300"></a></p>
+
 Lamo is a local Windows app that puts all your AI coding sessions in one place — **Claude Code, Codex and Cursor**.
 It runs only on your computer (`http://127.0.0.1:7777`), sends nothing to the network, and helps AI agents remember what they were doing.
 
