@@ -1,5 +1,4 @@
-"""i18n/kk_keys.json + i18n/tr1.txt (N<TAB>ru<TAB>en, N — kk_keys ретімен) → i18n/ru.json, en.json.
-Бар аудармалар сақталады; жаңа кілттер жетіспесе тізімін шығарады. '-' — аудармау."""
+"""i18n/tr1.txt, tr2.txt (kk<TAB>ru<TAB>en) → i18n/ru.json, en.json. kk_keys.json-дағы аударылмағандарды тізіп шығарады."""
 import json
 from pathlib import Path
 
@@ -10,18 +9,9 @@ for l in out:
     p = ROOT / f"{l}.json"
     if p.exists():
         out[l] = json.loads(p.read_text(encoding="utf-8"))
-src = ROOT / "tr1.txt"
-if src.exists():
-    for line in src.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        n, ru, en = line.split("\t")
-        k = keys[int(n) - 1]
-        for l, v in (("ru", ru), ("en", en)):
-            if v != "-":
-                out[l][k] = v
-src2 = ROOT / "tr2.txt"   # kk<TAB>ru<TAB>en — Python жағынан келетін мәтіндер, қолмен қосылғандар
-if src2.exists():
+for src2 in (ROOT / "tr1.txt", ROOT / "tr2.txt"):   # kk<TAB>ru<TAB>en (tr1 — беттер, tr2 — Python жағы)
+    if not src2.exists():
+        continue
     for line in src2.read_text(encoding="utf-8").splitlines():
         if line.strip():
             kk, ru, en = line.split("\t")
