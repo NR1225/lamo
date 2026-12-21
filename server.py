@@ -36,6 +36,17 @@ STORE = CLAUDE / "session-memory"
 INDEX = STORE / "index.json"
 CACHE = STORE / "app-cache.json"
 STATIC = Path(__file__).resolve().parent / "static"
+I18N = Path(__file__).resolve().parent / "i18n"
+LANGS = ["kk", "ru", "en"]
+
+
+def get_lang():
+    """Интерфейс тілі: STORE/lang.json → LAMO_LANG env → kk."""
+    try:
+        lang = json.loads((STORE / "lang.json").read_text(encoding="utf-8")).get("lang")
+    except Exception:
+        lang = os.environ.get("LAMO_LANG")
+    return lang if lang in LANGS else "kk"
 SESSION_ID_RE = re.compile(r"^[0-9a-f-]{8,64}$")
 
 # session_memory.py-ды жүктеу (hook-пен бір парсер)
@@ -682,6 +693,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, (STATIC / "index.html").read_bytes(), "text/html; charset=utf-8")
         if path == "/lamo.css":
             return self._send(200, (STATIC / "lamo.css").read_bytes(), "text/css; charset=utf-8")
+        if path == "/i18n.js":
+            lang = get_lang()
+            d = {}
+            if lang != "kk":
+                try:
+                    d = json.loads((I18N / f"{lang}.json").read_text(encoding="utf-8"))
+                except Exception:
+                    pass
+            head = f"window.LAMO_LANG={json.dumps(lang)};window.LAMO_DICT={json.dumps(d, ensure_ascii=False)};\n"
+            return self._send(200, head.encode("utf-8") + (STATIC / "i18n.js").read_bytes(), "text/javascript; charset=utf-8")
+        if path == "/api/lang":
+            return self._send(200, {"lang": get_lang(), "langs": LANGS})
         if path in ("/nav.js", "/ring.js"):
             js = (STATIC / path[1:]).read_bytes()
             if path == "/nav.js":
@@ -841,6 +864,12 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             body = {}
         path = self.path
+        if path == "/api/lang":
+            lang = body.get("lang")
+            if lang not in LANGS:
+                return self._send(400, {"error": "lang"})
+            (STORE / "lang.json").write_text(json.dumps({"lang": lang}), encoding="utf-8")
+            return self._send(200, {"lang": lang})
         if path.startswith("/api/notes/"):
             n, sub = load_notes(), path[len("/api/notes/"):]
             try:

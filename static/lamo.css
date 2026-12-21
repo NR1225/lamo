@@ -73,14 +73,19 @@ details.fold>summary b,details.more>summary b{color:var(--soft)}
   position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(11,2,4,.92),rgba(11,2,4,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s,box-shadow .2s}
 .nav.stuck{border-bottom-color:var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 .nav .brand{font-size:15px;letter-spacing:.5em;color:var(--ice);text-shadow:0 0 12px var(--primary);justify-self:start}
+.nav .tail{justify-self:end;display:flex;align-items:center;gap:16px}
+.nav .lng{display:flex;gap:1px;border:1px solid var(--line);border-radius:8px;padding:2px;background:rgba(30,6,10,.5)}
+.nav .lng button{border:0;background:none;color:var(--dim);font-size:10.5px;letter-spacing:.08em;padding:3px 6px;border-radius:6px;cursor:pointer}
+.nav .lng button:hover{color:var(--soft)}
+.nav .lng button.on{color:var(--ice);background:rgba(255,59,78,.18)}
 .pages{display:flex;gap:2px;border:1px solid var(--line);border-radius:30px;padding:4px;background:rgba(30,6,10,.6)}
 .pages a{padding:7px 20px;border-radius:30px;font-size:13px;letter-spacing:.06em;color:var(--soft);white-space:nowrap;transition:background-color .15s,color .15s,box-shadow .15s}
 .pages a:hover{color:var(--ink)}
 .pages a.on{background:rgba(255,59,78,.18);color:var(--ice);box-shadow:inset 0 0 0 1px var(--primary),var(--glow)}
 .nav .clock{justify-self:end;text-align:right;color:var(--soft);font-size:12px;line-height:1.25}
 .nav .clock b{display:block;font-size:22px;font-weight:400;color:var(--ice);letter-spacing:.1em}
-@media(max-width:760px){.nav{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:0 14px}.nav .clock{display:none}.pages{justify-self:end;max-width:100%;overflow-x:auto;scrollbar-width:none}.pages a{padding:6px 11px}.nav .brand{letter-spacing:.3em}}
-@media(max-width:560px){.nav .brand{display:none}.nav{grid-template-columns:minmax(0,1fr)}.pages{justify-self:stretch}.pages a{padding:6px 9px;font-size:12px}}
+@media(max-width:760px){.nav{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:0 14px}.nav .clock{display:none}.pages{justify-self:end;max-width:100%;overflow-x:auto;scrollbar-width:none}.pages a{padding:6px 11px}.nav .brand{letter-spacing:.3em}}
+@media(max-width:560px){.nav .brand{display:none}.nav{grid-template-columns:minmax(0,1fr) auto}.pages{justify-self:stretch}.pages a{padding:6px 9px;font-size:12px}}
 
 /* ортақ «өзек» шеңбері (ring.js). .core ішінде svg + .mid (ортасы) + .sat (серіктер).
    Ортадағы мәтін шеңбердің ішкі дискісіне сыяды: өлшем — контейнер еніне және биіктікке қарай. */

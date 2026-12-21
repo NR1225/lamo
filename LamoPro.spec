@@ -6,6 +6,7 @@ HOOKS = 'hooks'   # реподағы hook-тар (~/.claude/hooks-тан көш�
 datas = [('static', 'static'), ('monitor.py', '.'), ('tokens.py', '.'), ('disk.py', '.'), ('notes.py', '.'), ('organize.py', '.'),
          ('agents.py', '.'), ('server.py', '.'), ('lamo_setup.py', '.'), ('app.ico', '.')]
 datas += [(os.path.join(HOOKS, n + '.py'), 'hooks') for n in ('session_memory', 'notes_sync', 'work_state', 'lamo_board')]
+datas += [(os.path.join('i18n', f), 'i18n') for f in ('ru.json', 'en.json')]
 hidden = ['psutil', 'sqlite3', 'argparse', 'uuid', 'runpy', 'winreg', 'ctypes', 'shutil', 'urllib.parse',
           'importlib.util', 'http.server', 'webbrowser', 'gzip', 'socket', 'subprocess', 'difflib', 'hashlib',
           'urllib.request', 'pystray', 'pystray._win32', 'PIL.Image', 'PIL.IcoImagePlugin']

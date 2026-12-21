@@ -1,0 +1,191 @@
+Windows жүйесі — тимеңіз	Система Windows — не трогайте	Windows system; don't touch
+64-биттік бағдарламалар орнатылған жер	Здесь установлены 64-битные программы	Where 64-bit programs are installed
+32-биттік бағдарламалар орнатылған жер	Здесь установлены 32-битные программы	Where 32-bit programs are installed
+Бағдарламалардың ортақ деректері мен баптаулары	Общие данные и настройки программ	Shared program data and settings
+Пайдаланушылар профильдері	Профили пользователей	User profiles
+Бағдарламалардың баптаулары, кэші, деректері (жасырын)	Настройки, кэш и данные программ (скрыто)	Program settings, cache and data (hidden)
+Осы компьютерге ғана тән деректер мен кэштер	Данные и кэши только этого компьютера	Data and caches specific to this computer
+Бағдарлама баптаулары (профильмен бірге көшеді)	Настройки программ (переносятся с профилем)	Program settings (roam with the profile)
+Шектеулі режимдегі бағдарламалар деректері	Данные программ в ограниченном режиме	Data of low-integrity programs
+Уақытша файлдар — тазалауға болады	Временные файлы — можно очистить	Temporary files; safe to clean
+Жүктелген файлдар	Загрузки	Downloads
+Құжаттар	Документы	Documents
+Жұмыс үстелі	Рабочий стол	Desktop
+Суреттер	Изображения	Pictures
+Бейнелер	Видео	Videos
+Музыка	Музыка	Music
+OneDrive бұлтымен синхрондалатын файлдар	Файлы, синхронизируемые с OneDrive	Files synced with OneDrive
+JavaScript жобасының пакеттері — `npm install` қайта жүктейді	Пакеты JavaScript-проекта — `npm install` скачает заново	JavaScript project packages; `npm install` re-downloads them
+Git тарихы (жобаның барлық нұсқалары)	История Git (все версии проекта)	Git history (every version of the project)
+Python-ның уақытша компиляция файлдары — жоюға болады	Временные файлы компиляции Python — можно удалить	Python bytecode cache; safe to delete
+Python виртуал ортасы (пакеттер)	Виртуальное окружение Python (пакеты)	Python virtual environment (packages)
+Жиналған нұсқа (build нәтижесі)	Собранная версия (результат build)	Build output
+Жинау кезіндегі аралық файлдар	Промежуточные файлы сборки	Intermediate build files
+Next.js жинау кэші — қайта жасалады	Кэш сборки Next.js — создаётся заново	Next.js build cache; regenerated
+Кэш — әдетте жоюға болады	Кэш — обычно можно удалить	Cache; usually safe to delete
+Браузер/Electron код кэші	Кэш кода браузера/Electron	Browser/Electron code cache
+GPU кэші	Кэш GPU	GPU cache
+Апат есептері — жоюға болады	Отчёты о сбоях — можно удалить	Crash reports; safe to delete
+Claude Code баптаулары, сессиялар, жад — тимеңіз	Настройки, сессии и память Claude Code — не трогайте	Claude Code settings, sessions and memory; don't touch
+npm кэші	Кэш npm	npm cache
+NuGet (.NET) пакеттері кэші	Кэш пакетов NuGet (.NET)	NuGet (.NET) package cache
+Gradle (Android/Java) кэші	Кэш Gradle (Android/Java)	Gradle (Android/Java) cache
+Android SDK баптаулары/эмулятор	Настройки Android SDK/эмулятор	Android SDK settings/emulator
+VS Code баптаулары	Настройки VS Code	VS Code settings
+Windows қалпына келтіру нүктелері — тимеңіз	Точки восстановления Windows — не трогайте	Windows restore points; don't touch
+Windows қалпына келтіру бөлімі	Раздел восстановления Windows	Windows recovery partition
+Windows өнімділік журналдары	Журналы производительности Windows	Windows performance logs
+Windows Update файлдары	Файлы Windows Update	Windows Update files
+Windows компоненттері қоймасы — қолмен тимеңіз	Хранилище компонентов Windows — не трогайте вручную	Windows component store; don't touch by hand
+Windows жүйелік файлдары — тимеңіз	Системные файлы Windows — не трогайте	Windows system files; don't touch
+Google бағдарламалары (Chrome т.б.)	Программы Google (Chrome и др.)	Google programs (Chrome etc.)
+Microsoft бағдарламаларының деректері	Данные программ Microsoft	Microsoft program data
+NVIDIA драйвер/кэш	Драйвер/кэш NVIDIA	NVIDIA driver/cache
+NVIDIA драйвер файлдары	Файлы драйвера NVIDIA	NVIDIA driver files
+Docker деректері (образдар, контейнерлер)	Данные Docker (образы, контейнеры)	Docker data (images, containers)
+Microsoft Store қосымшаларының деректері	Данные приложений Microsoft Store	Microsoft Store app data
+JetBrains IDE деректері	Данные JetBrains IDE	JetBrains IDE data
+Steam ойындары	Игры Steam	Steam games
+Steam және ойындар	Steam и игры	Steam and games
+Epic Games ойындары	Игры Epic Games	Epic Games games
+Obsidian жазбалары/қосымшасы	Заметки/приложение Obsidian	Obsidian notes/app
+Код жобалары	Проекты кода	Code projects
+Telegram файлдары мен кэші	Файлы и кэш Telegram	Telegram files and cache
+Discord қосымшасы	Приложение Discord	Discord app
+Spotify (офлайн музыка кэші)	Spotify (офлайн-кэш музыки)	Spotify (offline music cache)
+Zoom қосымшасы	Приложение Zoom	Zoom app
+Python pip кэші	Кэш Python pip	Python pip cache
+Yarn кэші	Кэш Yarn	Yarn cache
+DirectX шейдер кэші — тазалауға болады	Кэш шейдеров DirectX — можно очистить	DirectX shader cache; safe to clean
+Виртуал жады файлы — Windows басқарады	Файл виртуальной памяти — управляет Windows	Virtual memory file; managed by Windows
+Ұйқы режимі файлы — `powercfg /h off` өшіреді	Файл гибернации — отключается `powercfg /h off`	Hibernation file; `powercfg /h off` turns it off
+Windows қосымшаларының своп файлы	Файл подкачки приложений Windows	Swap file for Windows apps
+Сіздің профиль тізілімі — тимеңіз	Реестр вашего профиля — не трогайте	Your profile registry; don't touch
+Папка баптауы (жасырын)	Настройка папки (скрыто)	Folder settings (hidden)
+Эскиз кэші	Кэш эскизов	Thumbnail cache
+npm пакет нұсқалары	Версии пакетов npm	npm package versions
+Орнату файлы	Установщик	Installer
+Мұрағат	Архив	Archive
+Диск бейнесі	Образ диска	Disk image
+Бейне	Видео	Video
+Аудио	Аудио	Audio
+Сурет	Изображение	Image
+Анимация	Анимация	Animation
+Photoshop файлы	Файл Photoshop	Photoshop file
+PDF құжат	Документ PDF	PDF document
+Word құжат	Документ Word	Word document
+Excel кесте	Таблица Excel	Excel spreadsheet
+Презентация	Презентация	Presentation
+Мәтін	Текст	Text
+Markdown жазба	Заметка Markdown	Markdown note
+Деректер (JSON)	Данные (JSON)	Data (JSON)
+Журнал — әдетте жоюға болады	Журнал — обычно можно удалить	Log; usually safe to delete
+Уақытша файл — жоюға болады	Временный файл — можно удалить	Temporary file; safe to delete
+Апат дампы — жоюға болады	Дамп сбоя — можно удалить	Crash dump; safe to delete
+Виртуал диск (WSL/Docker/Hyper-V) — көп орын алады	Виртуальный диск (WSL/Docker/Hyper-V) — занимает много места	Virtual disk (WSL/Docker/Hyper-V); takes a lot of space
+Виртуал машина дискі	Диск виртуальной машины	Virtual machine disk
+Android қосымшасы	Приложение Android	Android app
+Бағдарлама кітапханасы	Библиотека программы	Program library
+Жүйелік драйвер	Системный драйвер	System driver
+Python коды	Код Python	Python code
+JavaScript коды	Код JavaScript	JavaScript code
+TypeScript коды	Код TypeScript	TypeScript code
+Веб-бет	Веб-страница	Web page
+Дерекқор	База данных	Database
+Сақтық көшірме	Резервная копия	Backup
+Торрент файлы	Торрент-файл	Torrent file
+Қаріп	Шрифт	Font
+Blender жобасы	Проект Blender	Blender project
+CapCut жобасы	Проект CapCut	CapCut project
+Microsoft C++ кітапханасы — көп бағдарлама керек етеді, жоймаңыз	Библиотека Microsoft C++ — нужна многим программам, не удаляйте	Microsoft C++ runtime; many programs need it, don't remove
+.NET орындау ортасы — бағдарламалар керек етеді	Среда выполнения .NET — нужна программам	.NET runtime; programs need it
+Құрылғы драйвері	Драйвер устройства	Device driver
+NVIDIA видеокарта бағдарламасы/драйвері	Программа/драйвер видеокарты NVIDIA	NVIDIA graphics software/driver
+Дыбыс/желі драйвері	Драйвер звука/сети	Audio/network driver
+Intel драйвері/құралы	Драйвер/утилита Intel	Intel driver/tool
+AMD драйвері/құралы	Драйвер/утилита AMD	AMD driver/tool
+Python бағдарламалау тілі	Язык программирования Python	Python programming language
+Node.js — JavaScript орындау ортасы	Node.js — среда выполнения JavaScript	Node.js JavaScript runtime
+Git — код нұсқаларын басқару	Git — контроль версий кода	Git version control
+Docker — контейнерлер (көп орын алады)	Docker — контейнеры (занимает много места)	Docker containers (takes a lot of space)
+Google Chrome браузері	Браузер Google Chrome	Google Chrome browser
+Microsoft Edge браузері	Браузер Microsoft Edge	Microsoft Edge browser
+Firefox браузері	Браузер Firefox	Firefox browser
+Офис бағдарламасы (құжат, кесте, презентация)	Офисный пакет (документы, таблицы, презентации)	Office suite (documents, spreadsheets, slides)
+Obsidian — жазбалар	Obsidian — заметки	Obsidian notes
+Windows Фотосуреттер	Фотографии Windows	Windows Photos
+OneDrive бұлт синхрондау	Облачная синхронизация OneDrive	OneDrive cloud sync
+Steam ойын дүкені	Магазин игр Steam	Steam game store
+Epic Games ойын дүкені	Магазин игр Epic Games	Epic Games store
+VS Code — код редакторы	VS Code — редактор кода	VS Code code editor
+Android Studio — мобильді IDE	Android Studio — мобильная IDE	Android Studio mobile IDE
+Acer ноутбук құралы	Утилита ноутбука Acer	Acer laptop utility
+Microsoft Copilot ЖИ көмекшісі	ИИ-помощник Microsoft Copilot	Microsoft Copilot AI assistant
+Telegram мессенджер	Мессенджер Telegram	Telegram messenger
+Discord чат	Чат Discord	Discord chat
+Zoom бейнеқоңырау	Видеозвонки Zoom	Zoom video calls
+OBS — экран жазу/стрим	OBS — запись экрана/стрим	OBS screen recording/streaming
+CapCut — бейне монтаж	CapCut — видеомонтаж	CapCut video editor
+Figma — дизайн	Figma — дизайн	Figma design
+Windows әзірлеу құралдары	Инструменты разработки Windows	Windows developer tools
+Edge WebView2 — көп қосымша керек етеді, жоймаңыз	Edge WebView2 — нужен многим приложениям, не удаляйте	Edge WebView2; many apps need it, don't remove
+Жаңарту қызметі	Служба обновления	Update service
+Антивирус	Антивирус	Antivirus
+WinRAR мұрағаттаушы	Архиватор WinRAR	WinRAR archiver
+7-Zip мұрағаттаушы	Архиватор 7-Zip	7-Zip archiver
+Java орындау ортасы	Среда выполнения Java	Java runtime
+жол табылмады	путь не найден	path not found
+қорғалған жер — жоюға болмайды	защищённое место — удалять нельзя	protected location; can't delete
+жойылмады (бос емес не рұқсат жоқ)	не удалено (не пусто или нет доступа)	not deleted (not empty or access denied)
+Уақытша файлдар (сіздікі)	Временные файлы (ваши)	Temporary files (yours)
+Бағдарламалар қалдырған уақытша файлдар	Временные файлы, оставленные программами	Temporary files left by programs
+Windows уақытша файлдары	Временные файлы Windows	Windows temporary files
+Әкімші құқығы болмаса, бір бөлігі ғана тазаланады	Без прав администратора очистится только часть	Without administrator rights only part is cleaned
+Chrome кэші	Кэш Chrome	Chrome cache
+Сайттар қайта жүктеледі, кіру сақталады	Сайты загрузятся заново, вход сохранится	Sites reload; you stay signed in
+Chrome код кэші	Кэш кода Chrome	Chrome code cache
+Edge кэші	Кэш Edge	Edge cache
+Edge код кэші	Кэш кода Edge	Edge code cache
+Пакеттер керек кезде қайта жүктеледі	Пакеты скачаются заново, когда понадобятся	Packages are re-downloaded when needed
+pip кэші	Кэш pip	pip cache
+Эскиз кэші (Explorer)	Кэш эскизов (Проводник)	Thumbnail cache (Explorer)
+Тек thumbcache/iconcache файлдары, Explorer ашық болса бір бөлігі қалады	Только файлы thumbcache/iconcache; если Проводник открыт, часть останется	Only thumbcache/iconcache files; some stay while Explorer is open
+Апат есептері (CrashDumps)	Отчёты о сбоях (CrashDumps)	Crash reports (CrashDumps)
+Windows қате есептері	Отчёты об ошибках Windows	Windows error reports
+DirectX шейдер кэші	Кэш шейдеров DirectX	DirectX shader cache
+Ойындар бірінші ашылғанда сәл баяу болуы мүмкін	Игры при первом запуске могут быть чуть медленнее	Games may be a bit slower on first launch
+NVIDIA шейдер кэші	Кэш шейдеров NVIDIA	NVIDIA shader cache
+VS Code кэші	Кэш VS Code	VS Code cache
+Discord кэші	Кэш Discord	Discord cache
+Telegram кэші	Кэш Telegram	Telegram cache
+Медиа кэші, чаттар сақталады	Кэш медиа, чаты сохранятся	Media cache; chats are kept
+Windows Update жүктемелері	Загрузки Windows Update	Windows Update downloads
+Әкімші құқығы керек болуы мүмкін	Могут понадобиться права администратора	May need administrator rights
+кэш табылмады	кэш не найден	cache not found
+бағдарлама табылмады	программа не найдена	program not found
+Бағдарлама: {0}	Программа: {0}	Program: {0}
+процесс табылмады	процесс не найден	process not found
+атау не PID керек	нужно имя или PID	name or PID required
+басқа	другое	other
+жоба табылмады	проект не найден	project not found
+VS Code (code) табылмады	VS Code (code) не найден	VS Code (code) not found
+Lamo Lite-та жоқ	Нет в Lamo Lite	Not in Lamo Lite
+тым үлкен	слишком большой	too large
+psutil жоқ	нет psutil	psutil missing
+жауап жоқ	нет ответа	no response
+бос ат табылмады	свободное имя не найдено	no free name found
+categories тізімі керек	нужен список categories	categories list required
+әр санатта name болуы керек	у каждой категории должно быть name	each category needs a name
+папка атында рұқсат етілмеген таңба: {0}	недопустимый символ в имени папки: {0}	invalid character in folder name: {0}
+қайтаратын ештеңе жоқ	нечего отменять	nothing to undo
+рұқсат жоқ немесе табылмады	нет доступа или не найдено	access denied or not found
+жол дұрыс емес	неверный путь	invalid path
+vault-тан тыс	вне vault	outside the vault
+жүйелік папка	системная папка	system folder
+табылмады	не найдено	not found
+мәтін файлы емес	не текстовый файл	not a text file
+тек .md/.txt	только .md/.txt	.md/.txt only
+бұл атпен файл бар	файл с таким именем уже есть	a file with this name exists
+сурет емес	не изображение	not an image
+{0} / {1} жоба · {2} бітпеген тапсырма	{0} / {1} проектов · незавершённых задач: {2}	{0} / {1} projects · {2} unfinished tasks
+барлық Chrome терезесі	все окна Chrome	all Chrome windows

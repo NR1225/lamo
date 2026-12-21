@@ -5,6 +5,7 @@ import os
 HOOKS = 'hooks'   # реподағы hook-тар (~/.claude/hooks-тан көшірме: sync_hooks.cmd)
 STATIC = [f for f in os.listdir('static') if f not in ('disk.html', 'files.html')]
 datas = [(os.path.join('static', f), 'static') for f in STATIC]
+datas += [(os.path.join('i18n', f), 'i18n') for f in ('ru.json', 'en.json')]
 datas += [('monitor.py', '.'), ('tokens.py', '.'), ('notes.py', '.'), ('organize.py', '.'),
           ('agents.py', '.'), ('server.py', '.'), ('lamo_setup.py', '.'), ('app.ico', '.')]
 datas += [(os.path.join(HOOKS, n + '.py'), 'hooks') for n in ('session_memory', 'notes_sync', 'work_state', 'lamo_board')]

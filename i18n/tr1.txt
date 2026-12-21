@@ -1,0 +1,559 @@
+1	Вверх (Backspace)	Up (Backspace)
+2	Искать в этой папке…	Search this folder…
+3	Искать программу…	Search programs…
+4	Диск — Lamo	Disk — Lamo
+5	C: свободно	C: free
+6	Подсчёт…	Calculating…
+7	Папки	Folders
+8	Самые большие файлы	Largest files
+9	Кэш	Cache
+10	Программы	Programs
+11	↑ Вверх	↑ Up
+12	Сканировать	Scan
+13	Имя	Name
+14	Размер ↓	Size ↓
+15	Файл	File
+16	Изменён	Modified
+17	«Удалить» — отправляет в Корзину, можно восстановить. Windows, Program Files, папки профиля и сам Lamo защищены (🔒).	"Delete" sends to the Recycle Bin, so it can be restored. Windows, Program Files, profile folders and Lamo itself are protected (🔒).
+18	Кэш и временные файлы	Cache and temporary files
+19	«Очистить» — удаляет файлы кэша навсегда (не в Корзину). Файлы, занятые открытыми программами, остаются. Программы создают кэш заново, когда нужно.	"Clean" deletes cache files permanently (not to the Recycle Bin). Files held by open programs stay. Programs recreate their cache when needed.
+20	Размер	Size
+21	Дата установки	Installed
+22	«Удалить» — открывает собственное окно удаления программы, подтверждение запрашивает оно. Размер сообщает сама программа, у некоторых его нет.	"Uninstall" opens the program's own uninstaller, which asks for confirmation. The size is reported by the program itself; some don't report it.
+23	{0} ТБ	{0} TB
+24	{0} ГБ	{0} GB
+25	{0} МБ	{0} MB
+26	{0} КБ	{0} KB
+27	{0} Б	{0} B
+28	янв	Jan
+29	фев	Feb
+30	мар	Mar
+31	апр	Apr
+32	мая	May
+33	июн	Jun
+34	июл	Jul
+35	авг	Aug
+36	сен	Sep
+37	окт	Oct
+38	ноя	Nov
+39	дек	Dec
+40	Подтвердить?	Confirm?
+41	{0} свободно	{0} free
+42	{0} / {1} занято	{0} / {1} used
+43	▲ Диск {0} заполнен на {1}%	▲ Disk {0} is {1}% full
+44	— очистка кэша или удаление больших файлов освободит место	— clearing cache or deleting large files frees space
+45	Диск {0} заполнен на {1}%,	Disk {0} is {1}% full,
+46	свободно	free
+47	Диск {0}	Disk {0}
+48	свободно · {0} / {1} занято	free · {0} / {1} used
+49	можно очистить	can be cleaned
+50	Смотреть →	View →
+51	Корзина	Recycle Bin
+52	объектов: {0}	{0} items
+53	Очистить	Empty
+54	Сканер	Scanner
+55	файлов · {0} · {1} с	files · {0} · {1} s
+56	прочитано файлов: {0}	{0} files read
+57	ещё не сканировано	not scanned yet
+58	Навсегда? Подтвердить	Permanently? Confirm
+59	Корзина очищена: {0}	Recycle Bin emptied: {0}
+60	Не очищено	Not emptied
+61	Не открылось: нет доступа	Could not open: access denied
+62	Удалить	Delete
+63	Защищено	Protected
+64	Открыть	Open
+65	Пустая папка	Empty folder
+66	Чтобы увидеть размеры папок, нажмите	To see folder sizes, click
+67	.	.
+68	В Корзину? Подтвердить	To Recycle Bin? Confirm
+69	Отправлено в Корзину	Moved to Recycle Bin
+70	Не удалено	Not deleted
+71	файлов: {0} · {1} · {2} с	{0} files · {1} · {2} s
+72	✓ {0} просканировано · {1} с	✓ {0} scanned · {1} s
+73	Сканирование…	Scanning…
+74	Полное пересканирование	Full rescan
+75	Индекс сохранён: {0}. Новые программы добавляются сами — пересканировать не обязательно.	Index saved: {0}. New programs are added automatically; rescanning is optional.
+76	Сканирование завершено	Scan finished
+77	файлов: {0} · всего {1}	{0} files · {1} total
+78	Показать	Show
+79	Сначала на вкладке «Папки»	First, on the "Folders" tab
+80	считается…	calculating…
+81	всего {0}	{0} total
+82	файлов: {0}	{0} files
+83	Очистить	Clean
+84	Удалённые файлы — при очистке исчезнут навсегда	Deleted files; emptying removes them permanently
+85	· {0} файлов заняты, остались	· {0} files in use, kept
+86	Освобождено: {0}{1}	Freed: {0}{1}
+87	Не очищено	Not cleaned
+88	загрузка…	loading…
+89	программ: {0} · известный размер {1}	{0} programs · known size {1}
+90	Папки:	Folders:
+91	новое	new
+92	папок: {0} · на диске {1}	{0} folders · {1} on disk
+93	Папка	Folder
+94	Не найдено	Not found
+95	Открылось окно удаления — подтвердите там	Uninstaller opened; confirm there
+96	Не открылось	Could not open
+97	Отменить последнюю сортировку	Undo last sort
+98	Имя файла или папки, можно несколько слов: kafe app.js	File or folder name, several words allowed: kafe app.js
+99	Файлы — Lamo	Files — Lamo
+100	Не разобрано	Unsorted
+101	В корне Downloads	In Downloads root
+102	В категориях	In categories
+103	Карта	Map
+104	~/КАРТА.md — ИИ читает её первой	~/КАРТА.md: AI reads it first
+105	Авто-сортировка	Auto-sort
+106	выкл	off
+107	Если включено, новый файл сам переезжает в свою категорию через 10 мин покоя	When on, a new file moves to its category by itself after 10 quiet minutes
+108	Сортировка	Sort
+109	Поиск	Search
+110	Правила	Rules
+111	Разложить отмеченные	Sort selected
+112	↶ Отменить	↶ Undo
+113	Обновить	Refresh
+114	Папки категорий	Category folders
+115	Файлы перемещаются только в папку категории внутри той же папки, ничего не удаляется. «↶ Отменить» полностью откатывает последнюю сортировку. 🔒 секретные файлы (backup-code, пароль…) сами не перемещаются. ⏳ — возможно, ещё загружается.	Files only move into a category folder inside the same folder; nothing is deleted. "↶ Undo" fully reverts the last sort. 🔒 secret files (backup codes, passwords…) never move by themselves. ⏳ may still be downloading.
+116	Обновить индекс	Rebuild index
+117	Ищет по проектам, документам, Downloads, медиа и Obsidian (node_modules, .git, build и т.п. не входят).	Searches projects, documents, Downloads, media and Obsidian (node_modules, .git, build etc. are excluded).
+118	В терминале:	In the terminal:
+119	lamo find слово	lamo find word
+120	Обновить карту сейчас	Update map now
+121	Открыть в папке	Show in folder
+122	Lamo обновляет карту сам: в течение минуты после нового проекта, папки или сортировки. Описание проекта берётся из заметки Obsidian (строка `&gt; …`). Раздел «написано вручную» не удаляется. В терминале:	Lamo updates the map by itself within a minute of a new project, folder or sort. A project's description comes from its Obsidian note (the `&gt; …` line). The "written by hand" section is never removed. In the terminal:
+123	Сохранить	Save
+124	— сортируемые папки.	: folders to sort.
+125	проверяются по порядку: сначала	are checked in order: first
+126	(если это слово есть в имени), затем	(if the name contains the word), then
+127	(расширение). Если ничего не подошло, файл идёт в категорию	(extension). If nothing matches, the file goes to the category
+128	. Неподходящие папки сами не перемещаются.	. Folders that don't match never move by themselves.
+129	— пометить как секретное.	: mark as secret.
+130	только что	just now
+131	{0} мин назад	{0} min ago
+132	{0} ч назад	{0} h ago
+133	в корне {0}	in {0} root
+134	всё на месте ✓	all in place ✓
+135	в папках категорий: {0}	{0} in category folders
+136	нет	none
+137	вкл	on
+138	Разложить отмеченные ({0})	Sort selected ({0})
+139	Нечего сортировать	Nothing to sort
+140	элементов: {0}	{0} items
+141	Downloads чист — всё по категориям ✓	Downloads is clean, everything is sorted ✓
+142	— без категории —	— no category —
+143	Категория не определена	Category not detected
+144	🔒 секретно	🔒 secret
+145	⏳ новый	⏳ new
+146	папка	folder
+147	Пока нет — появится при первой сортировке	Not yet; created on the first sort
+148	перемещено: {0}, ошибок: {1}	{0} moved, {1} errors
+149	{0} элементов разложено по категориям ✓	{0} items sorted into categories ✓
+150	{0} элементов возвращено на место	{0} items moved back
+151	Некоторые не вернулись	Some were not moved back
+152	Авто-сортировка включена	Auto-sort turned on
+153	Авто-сортировка выключена	Auto-sort turned off
+154	{0} результатов · {1} мс	{0} results · {1} ms
+155	Не найдено. Если файл новый — «Обновить индекс».	Not found. For a new file, use "Rebuild index".
+156	Индекс: {0} элементов	Index: {0} items
+157	ещё не создан	not built yet
+158	Карты нет — нажми «Обновить карту сейчас».	No map yet; click "Update map now".
+159	Карта обновлена	Map updated
+160	Ошибка JSON:	JSON error:
+161	Правила сохранены	Rules saved
+162	Ошибка:	Error:
+163	Все сессии Claude прочитают при следующем запросе	Every Claude session reads it on its next prompt
+164	Сообщение сессиям Claude…	Message to Claude sessions…
+165	Кому	To
+166	Получатель Claude выполнит сразу, без раздумий	The receiving Claude acts on it right away
+167	Увидят и сессии, открытые позже	Sessions opened later will see it too
+168	Открыть на странице «Сессии»	Open on the Sessions page
+169	Свернуть / развернуть	Collapse / expand
+170	Закрыть (Esc)	Close (Esc)
+171	Что продолжим?	What shall we continue?
+172	Сессии какого ИИ	Which AI's sessions
+173	Продолжить	Continue
+174	↵ — первую	↵ opens the first
+175	Сообщения	Messages
+176	Всем	Everyone
+177	⚡ задача	⚡ task
+178	Отправить ↵	Send ↵
+179	Система	System
+180	Токены, 7 дней	Tokens, 7 days
+181	На странице «Сессии» ↗	On the Sessions page ↗
+182	выбрать	select
+183	открыть	open
+184	закрыть	close
+185	продолжить	continue
+186	очистить	clear
+187	Сессий сегодня	Sessions today
+188	последние 14 дней	last 14 days
+189	подробнее	details
+190	назад / главная	back / home
+191	января	January
+192	февраля	February
+193	марта	March
+194	апреля	April
+195	мая	May
+196	июня	June
+197	июля	July
+198	августа	August
+199	сентября	September
+200	октября	October
+201	ноября	November
+202	декабря	December
+203	в работе	in progress
+204	заблокировано	blocked
+205	отложено	paused
+206	готово	done
+207	млн	M
+208	тыс	K
+209	вчера	yesterday
+210	У этой задачи нет сессии	This task has no session
+211	Открывается с полной историей…	Opening with full history…
+212	Открывается со сводкой Lamo…	Opening with the Lamo summary…
+213	· кэш остыл: новое сообщение будет прочитано по полной цене	· cache is cold: your next message is read at full price
+214	· дешевле перейти в новую сессию	· a new session is cheaper
+215	Контекст чата ~{0}k токенов{1}{2}	Chat context ~{0}k tokens{1}{2}
+216	открыто сейчас	open now
+217	Задачи	Tasks
+218	Сессии	Sessions
+219	Завершённые задачи	Finished tasks
+220	Все	All
+221	Прерванные	Interrupted
+222	Последние	Recent
+223	Ничего не найдено	Nothing found
+224	✓ Готово	✓ Done
+225	Отложить	Later
+226	Начать	Start
+227	Сессия	Session
+228	Далее	Next
+229	Шаги	Steps
+230	▶ Продолжить	▶ Continue
+231	Сессия без названия	Untitled session
+232	завершена	finished
+233	прервана	interrupted
+234	· ❄ кэш остыл	· ❄ cache is cold
+235	⇢ Перейти в новую сессию	⇢ Move to a new session
+236	Длинный чат: каждое сообщение заново читает весь контекст. В новой сессии чат получит только сводку Lamo (~2,5 тыс. символов).	Long chat: every message rereads the whole context. A new session gets only the Lamo summary (~2.5K characters).
+237	Чат долго простаивал — новое сообщение прочитает весь контекст по полной цене. Новая сессия дешевле.	The chat sat idle for a long time, so a new message rereads the whole context at full price. A new session is cheaper.
+238	Чат становится длинным — после окончания работы лучше перейти в новую сессию.	The chat is getting long; once the work is done, move to a new session.
+239	Нормально.	Normal.
+240	Размер чата:	Chat size:
+241	токенов{0}	tokens{0}
+242	Новая сессия со сводкой Lamo — старый чат не загружается, токены экономятся	New session with the Lamo summary: the old chat isn't loaded, saving tokens
+243	claude --resume: вся история чата загружается заново (много токенов)	claude --resume: reloads the whole chat history (many tokens)
+244	С полной историей	With full history
+245	codex resume — продолжить эту сессию в Codex	codex resume: continue this session in Codex
+246	Открыть Cursor в папке проекта	Open Cursor in the project folder
+247	▶ Открыть в {0}	▶ Open in {0}
+248	Начало	Start
+249	Последний запрос	Last prompt
+250	Файлы	Files
+251	Положить последний ответ на доску сообщений — его прочитают другие сессии Claude	Post the last reply to the message board so other Claude sessions can read it
+252	Заметка	Note
+253	Копировать ID	Copy ID
+254	↗ На доску	↗ To board
+255	Ответ	Reply
+256	Весь разговор	Full conversation
+257	Запросы	Prompts
+258	Заметки нет	No note
+259	Папка открыта	Folder opened
+260	Папки нет	No folder
+261	ID скопирован	ID copied
+262	Отправлено на доску — другие сессии прочитают	Posted to the board; other sessions will read it
+263	Не отправлено	Not posted
+264	Вы	You
+265	воскресенье	Sunday
+266	понедельник	Monday
+267	вторник	Tuesday
+268	среда	Wednesday
+269	четверг	Thursday
+270	пятница	Friday
+271	суббота	Saturday
+272	Задача — выполняется сразу	Task: runs right away
+273	прочитали {0}	read by {0}
+274	ещё не прочитано	not read yet
+275	Показывать и новым сессиям	Show to new sessions too
+276	Удалить	Delete
+277	Сообщений нет. Написанное здесь все сессии Claude прочитают при следующем запросе.	No messages. Whatever you write here, every Claude session reads on its next prompt.
+278	Отправлено — сессии прочитают при следующем запросе	Sent; sessions will read it on their next prompt
+279	открытых сессий: {0}	{0} sessions open now
+280	нет открытых сессий	no open sessions
+281	Открытые задачи	Open tasks
+282	Прервано, 7 дней	Interrupted, 7 days
+283	Токены сегодня	Tokens today
+284	прервано{0}	interrupted{0}
+285	Всё готово	All done
+286	Память	Memory
+287	Температура	Temperature
+288	результатов: {0}	{0} results
+289	Попробуйте другие слова	Try other words
+290	Последние шаги	Latest steps
+291	Подробнее ↗	Details ↗
+292	запросов: {0}	{0} prompts
+293	Готово	Done
+294	{0} {1}: сессий {2}	{0} {1}: {2} sessions
+295	Открыто сейчас	Open now
+296	· {0} токенов	· {0} tokens
+297	сегодня сессий: {0}{1}	{0} sessions today{1}
+298	Обновлено	Updated
+299	в реальном времени	live
+300	Список не обновляется — нажимать удобнее	The list is paused so it's easier to click
+301	Система — Lamo	System — Lamo
+302	Измеряется…	Measuring…
+303	Число процессов	Process count
+304	показывать системные	show system
+305	❚❚ Пауза	❚❚ Pause
+306	Программа	Program
+307	Процесс	Process
+308	Загрузка CPU	CPU load
+309	GPU, сеть	GPU, network
+310	Загрузка GPU	GPU load
+311	Сеть	Network
+312	загрузка ↓	download ↓
+313	отправка ↑	upload ↑
+314	Память, диск	Memory, disk
+315	По CPU	By CPU
+316	По памяти	By memory
+317	{0} МБ/с	{0} MB/s
+318	{0} КБ/с	{0} KB/s
+319	{0} ч {1} мин	{0} h {1} min
+320	{0} мин	{0} min
+321	▲ ГОРЯЧО	▲ HOT
+322	● ТЕПЛО	● WARM
+323	с	s
+324	мин	min
+325	сейчас	now
+326	Около CPU	Near CPU
+327	{0} ГГц	{0} GHz
+328	нет nvidia-smi	no nvidia-smi
+329	Темп. около CPU	Near-CPU temp.
+330	Тепловая зона ACPI	ACPI thermal zone
+331	Темп. GPU	GPU temp.
+332	{0} Вт · {1} МГц	{0} W · {1} MHz
+333	{0} / {1} ГБ	{0} / {1} GB
+334	Батарея	Battery
+335	⚡ заряжается	⚡ charging
+336	осталось {0}	{0} left
+337	от батареи	on battery
+338	▲ горячо: {0}	▲ hot: {0}
+339	● тепло: {0}	● warm: {0}
+340	● память заполнена на {0}%	● memory {0}% full
+341	▲ батарея {0}%	▲ battery {0}%
+342	✓ Всё в норме	✓ All normal
+343	ПАМЯТЬ	MEMORY
+344	ТЕМП	TEMP
+345	память {0}%{1}	memory {0}%{1}
+346	потоков: {0}	{0} threads
+347	VRAM {0} / {1} МБ	VRAM {0} / {1} MB
+348	поток {0}: {1}%	thread {0}: {1}%
+349	{0} / {1} ГБ · {2}%	{0} / {1} GB · {2}%
+350	Оперативная память (RAM)	Memory (RAM)
+351	Файл подкачки	Swap file
+352	Диск: чтение {0} · запись {1}	Disk: read {0} · write {1}
+353	ГБ	GB
+354	МБ	MB
+355	Терминалы Claude закроются	Claude terminals will close
+356	все окна Chrome	all Chrome windows
+357	все окна Edge	all Edge windows
+358	этим пользуются многие приложения	many apps use this
+359	VS Code закроется	VS Code will close
+360	закроются все терминалы	all terminals will close
+361	программ: {0} · процессов: {1} · память {2} / {3} ГБ	{0} programs · {1} processes · memory {2} / {3} GB
+362	осталось: {0}	{0} left
+363	осталось {0}	{0} left
+364	Системная — завершать нельзя	System process; can't be ended
+365	🔒 системная	🔒 system
+366	Сам Lamo	Lamo itself
+367	Завершить ({0})	End ({0})
+368	ещё {0} программ — найдите через поиск	{0} more programs; use search
+369	скрыто системных программ: {0}	{0} system programs hidden
+370	· нет доступа: {0}	· access denied: {0}
+371	Завершено: {0}{1}	Ended: {0}{1}
+372	Нет доступа — нужны права администратора	Access denied; administrator rights required
+373	Не завершено	Not ended
+374	Главная	Home
+375	Проекты	Projects
+376	Токены	Tokens
+377	Диск	Disk
+378	Заметки	Notes
+379	следующий / предыдущий элемент	next / previous item
+380	открыть / нажать выбранное	open / press the selected item
+381	перемещение по списку	move within a list
+382	искать всё: проект, сессия, заметка, файл, действие	search everything: project, session, note, file, action
+383	перейти на страницу (на внутренних страницах просто 1…8)	go to a page (just 1…8 on inner pages)
+384	← → (в верхней строке)	← → (in the top bar)
+385	между страницами	between pages
+386	назад / на главную	back / home
+387	F1  или  ?	F1  or  ?
+388	эта справка	this help
+389	любая буква	any letter
+390	в поиск	to search
+391	результаты	results
+392	открыть / закрыть подробности	open / close details
+393	продолжить сессию	continue the session
+394	на 8 строк (Сессии)	8 rows (Sessions)
+395	быстрое открытие	quick open
+396	поиск по заметкам	search notes
+397	новая заметка	new note
+398	просмотр ↔ правка	view ↔ edit
+399	сохранить	save
+400	Esc (при правке)	Esc (while editing)
+401	в режим просмотра	to view mode
+402	→ / ← (в дереве)	→ / ← (in the tree)
+403	открыть / закрыть папку	open / close a folder
+404	переименовать	rename
+405	удалить (дважды)	delete (press twice)
+406	в папку выше	to the parent folder
+407	Enter (на папке)	Enter (on a folder)
+408	войти внутрь	go inside
+409	Enter (на программе)	Enter (on a program)
+410	открыть / закрыть её процессы	show / hide its processes
+411	Lamo қолдану.md	Lamo қолдану.md
+412	Клавиши	Keys
+413	Закрыть — Esc или F1 ·	Close: Esc or F1 ·
+414	Полное руководство →	Full guide →
+415	страница	page
+416	Разобрать Downloads	Sort Downloads
+417	-	-
+418	Поиск файлов	Find files
+419	-	-
+420	Новая заметка	New note
+421	-	-
+422	Очистить диск	Clean up disk
+423	-	-
+424	Список программ	Program list
+425	-	-
+426	Процессы / нагрузка системы	Processes / system load
+427	-	-
+428	Справка по клавишам	Keyboard help
+429	-	-
+430	ч	h
+431	дн	d
+432	Проект, сессия, заметка, файл или действие…	Project, session, note, file or action…
+433	Claude в проекте / папка файла	Claude in the project / the file's folder
+434	Действия	Actions
+435	поиск…	searching…
+436	По «{0}» ничего не найдено	Nothing found for "{0}"
+437	Новая заметка · Ctrl+N	New note · Ctrl+N
+438	Новая папка	New folder
+439	Дневник за сегодня	Today's journal
+440	Поиск…  Ctrl+F	Search…  Ctrl+F
+441	Список заметок	Notes list
+442	Правая панель	Right panel
+443	Заметки — Lamo	Notes — Lamo
+444	+ Заметка	+ Note
+445	+ Папка	+ Folder
+446	Сегодня	Today
+447	Теги	Tags
+448	☰ Список	☰ List
+449	Просмотр	View
+450	Правка	Edit
+451	Рядом	Split
+452	ЗАМЕТКИ	NOTES
+453	Выбери заметку слева или	Pick a note on the left or press
+454	— быстрое открытие	for quick open
+455	Содержание	Contents
+456	Обратные ссылки	Backlinks
+457	-	-
+458	Заметка внутри	Note inside
+459	Переименовать · F2	Rename · F2
+460	Удалить · Delete	Delete · Delete
+461	Пусто	Empty
+462	Переименовать	Rename
+463	Удалить?	Delete?
+464	Отправлено в корзину (.trash)	Moved to trash (.trash)
+465	Выбери заметку слева	Pick a note on the left
+466	сохранение…	saving…
+467	● изменено	● modified
+468	сохранено	saved
+469	Файл изменился снаружи (например, его записал hook).	The file changed outside (for example, a hook wrote to it).
+470	Сохранить мою	Keep mine
+471	Загрузить новую	Load theirs
+472	обновлены ссылки в заметках: {0}	links updated in {0} notes
+473	корень vault	vault root
+474	Нет заголовка	No title
+475	Нет	No
+476	Отмена	Cancel
+477	Имя заметки…	Note name…
+478	Быстрое открытие	Quick open
+479	+ Новая заметка: «{0}»	+ New note: "{0}"
+480	Искать проект…  (/)	Search projects…  (/)
+481	Проекты — Lamo	Projects — Lamo
+482	Есть незавершённые задачи	Has unfinished tasks
+483	Последние 7 дней	Last 7 days
+484	мин назад	min ago
+485	ч назад	h ago
+486	дн назад	d ago
+487	далее: {0}	next: {0}
+488	+{0} задач	+{0} tasks
+489	нет описания	no description
+490	Новая сессия со сводкой Lamo	New session with the Lamo summary
+491	последняя сессия:	last session:
+492	сессий: {0}	{0} sessions
+493	Новый терминал Claude в этой папке	New Claude terminal in this folder
+494	Проект не найден	No project found
+495	{0} / {1} проектов	{0} / {1} projects
+496	· незавершённых задач: {0}	· {0} unfinished tasks
+497	Сервер не ответил	The server didn't respond
+498	Продолжено в терминале	Continued in the terminal
+499	Терминал Claude открыт	Claude terminal opened
+500	VS Code открыт	VS Code opened
+501	Ошибка	Error
+502	Токены — Lamo	Tokens — Lamo
+503	Output сегодня	Output today
+504	Открытые чаты	Open chats
+505	чем длиннее чат, тем больше каждое сообщение перечитывает · жёлтая линия — 150k	the longer the chat, the more each message rereads · yellow line: 150k
+506	По дням	Daily
+507	В пересчёте на цену	Cost-weighted
+508	14 дней	14 days
+509	30 дней	30 days
+510	Сегодня, по часам	Today, by hour
+511	7 дней	7 days
+512	Сессия	Session
+513	Запрос	Prompt
+514	Дополнительно: до/после автосохранения, типы токенов	More: before/after autosave, token types
+515	«В пересчёте на цену» = input + 1,25·запись в кэш + 0,1·чтение из кэша + 5·output — соотношение цен Anthropic (не доллары, а для честного сравнения дней).	"Cost-weighted" = input + 1.25·cache write + 0.1·cache read + 5·output, Anthropic's price ratios (not dollars; just a fair way to compare days).
+516	млрд	B
+517	{0} дн назад	{0} d ago
+518	сессий: {0} · запросов: {1}	{0} sessions · {1} prompts
+519	output, всего	output, total
+520	токенов · от среднего за 7 дней	tokens · vs 7-day average
+521	Сегодня токенов нет.	No tokens today.
+522	Написано Claude (↓ tokens в терминале)	Written by Claude (↓ tokens in the terminal)
+523	Всего сегодня	Total today
+524	включая чтение из кэша — контекст перечитывается	including cache reads: the context is reread
+525	Прочитано из кэша	Read from cache
+526	доля контекста из кэша (~в 10 раз дешевле)	share of context from cache (~10× cheaper)
+527	Среднее за 7 дней	7-day average
+528	output, в день	output per day
+529	На один запрос	Per prompt
+530	· {0} у агентов	· {0} in agents
+531	запросов: {0}{1}	{0} prompts{1}
+532	Длинные чаты	Long chats
+533	150k+ — дешевле перейти в новую сессию	150k+: a new session is cheaper
+534	всё в норме	all normal
+535	следующее сообщение:	next message:
+536	по полной цене	at full price
+537	(кэш остыл)	(cache is cold)
+538	из кэша	from cache
+539	(≈ {0}k в пересчёте на цену)	(≈ {0}k cost-weighted)
+540	❄ остыл	❄ cold
+541	Новая сессия со сводкой Lamo, без чтения старого чата	New session with the Lamo summary, without rereading the old chat
+542	нормально	normal
+543	За последние 2 дня незавершённых чатов нет.	No unfinished chats in the last 2 days.
+544	Новая сессия открывается со сводкой Lamo — старый терминал можно закрыть	Opening a new session with the Lamo summary; you can close the old terminal
+545	сегодня	today
+546	в среднем {0}	{0} on average
+547	{1} за {0} дн	{1} over {0} days
+548	· output {0} · всего {1} · сессий {2} · запросов {3}	· output {0} · total {1} · {2} sessions · {3} prompts
+549	максимум в {0}:00 · {1}	peak at {0}:00 · {1}
+550	доля прочитанного из кэша от общего	share of all reads served from cache
+551	в день, до ({0} дн)	per day, before ({0} d)
+552	в день, после ({0} дн)	per day, after ({0} d)
+553	контекст в начале сессии	context at session start
+554	Для надёжного сравнения нужно 7 дней, пока {0}.	A reliable comparison needs 7 days; so far {0}.
+555	Чтение из кэша	Cache read
+556	Запись в кэш	Cache write
+557	Выход (output)	Output
+558	Ввод (input)	Input
+559	Не посчитано	Not calculated

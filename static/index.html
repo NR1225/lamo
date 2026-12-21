@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230b0204%22/%3E%3Cpath d=%22M32 16 48 32 32 48 16 32Z%22 fill=%22%23ff3b4e%22/%3E%3C/svg%3E">
 <title>Lamo</title>
+<script src="/i18n.js"></script>
 <link rel="stylesheet" href="/lamo.css">
 <style>
 /* Лаунчер: бір іздеу жолы + тізім. Enter — жалғастыру, → — толығы. */
@@ -558,7 +559,7 @@ function renderHome() {
     const line = pts.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' ');
     $('#h-wave').innerHTML = `<defs><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b4e" stop-opacity=".4"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/></linearGradient></defs>
       <path d="${line} L300 90 L0 90Z" fill="url(#wf)"/><path d="${line}" fill="none" stroke="#ff3b4e" stroke-width="2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px #ff3b4e)"/>`;
-    $('#h-days').innerHTML = d7.map((d, i) => `<span class="${i === d7.length - 1 ? 'on' : ''}" title="${M(d.out)}">${DAYS[new Date(d.day + 'T12:00').getDay()].slice(0, 2)}</span>`).join('');
+    $('#h-days').innerHTML = d7.map((d, i) => `<span class="${i === d7.length - 1 ? 'on' : ''}" title="${M(d.out)}">${T(DAYS[new Date(d.day + 'T12:00').getDay()]).slice(0, 2)}</span>`).join('');
   }
 }
 async function loadSys() {

@@ -5,9 +5,12 @@ const PAGES = [['home', 'Басты', '/#home'], ['sessions', 'Сессияла�
   .filter(([k]) => !(window.LAMO_LITE && (k === 'disk' || k === 'files')));
 const onIndex = location.pathname === '/';
 const nav = document.getElementById('nav');
+const LANGS = [['kk', 'ҚАЗ', 'Қазақша'], ['ru', 'РУС', 'Русский'], ['en', 'ENG', 'English']];
+const curLang = window.LAMO_LANG || 'kk';
 nav.innerHTML = `<a class="brand" href="/#home">LAMO${window.LAMO_LITE === false ? ' <small>pro</small>' : ''}</a>
   <div class="pages">${PAGES.map(([k, l, h], i) => `<a data-k="${k}" href="${h}" title="${l}  ·  Alt+${i + 1}">${l}</a>`).join('')}</div>
-  <div class="clock"><b class="num"></b><span></span></div>`;
+  <div class="tail"><div class="clock"><b class="num"></b><span></span></div>
+  <span class="lng" data-noi18n>${LANGS.map(([k, s, full]) => `<button data-lang="${k}" title="${full}" class="${k === curLang ? 'on' : ''}">${s}</button>`).join('')}</span></div>`;
 const MON = ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
 const WD = ['жексенбі','дүйсенбі','сейсенбі','сәрсенбі','бейсенбі','жұма','сенбі'];
 function tick() {
@@ -16,6 +19,12 @@ function tick() {
   nav.querySelector('.clock span').textContent = `${d.getDate()} ${MON[d.getMonth()]}, ${WD[d.getDay()]}`;
 }
 tick(); setInterval(tick, 10000);
+nav.querySelector('.lng').addEventListener('click', e => {
+  const k = e.target.dataset?.lang;
+  if (!k || k === curLang) return;
+  fetch('/api/lang', { method: 'POST', headers: { 'X-Claude-Sessions': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: k }) })
+    .then(r => r.ok && location.reload());
+});
 function setActive(k) { nav.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === k)); }
 setActive(location.pathname === '/projects' ? 'projects' : location.pathname === '/monitor' ? 'monitor' : location.pathname === '/tokens' ? 'tokens' : location.pathname === '/disk' ? 'disk' : location.pathname === '/files' ? 'files' : location.pathname === '/notes' ? 'notes'
   : location.hash === '#sessions' ? 'sessions' : 'home');

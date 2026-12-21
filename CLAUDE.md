@@ -92,3 +92,11 @@
 - GitHub: https://github.com/NR1225/lamo (public, MIT), Release v1.0.0 — екі zip + `LamoSetup.exe`/`LamoProSetup.exe`. Жаңа нұсқа: `build.cmd` → `gh release create vX dist/*-portable.zip dist/*Setup.exe`.
 - Бір файлдық орнатқыш: `Setup.spec` (+`installer_exe.py`, onefile, env `LAMO_SETUP_NAME`) `dist/<NAME>`-ді ішіне салады → уақытша папкада `install.ps1` жүреді. Lamo.exe жалғыз жұмыс істемейді (onedir, `_internal` + `lamoc.exe` керек).
 - Осы компьютерде орнатылғаны: жеңіл Lamo, `%LOCALAPPDATA%\Programs\Lamo\Lamo.exe` (`lamo_app.json` соны көрсетеді).
+
+## Интерфейс тілі kk/ru/en (2026-12-21)
+- Код қазақша қалады. `static/i18n.js` (әр беттің `<head>`-інде) DOM мәтін түйіндерін, title/placeholder/aria-label, document.title, alert/confirm аударады:
+  дәл сәйкестік → `{n}` үлгі → белгі (⚠▲●…) + мәтін → ` · `/`: ` бөліктері → жеке сөздер. Толық аударылмаса — тимейді (пайдаланушы мәтіні бүлінбейді).
+  Өткізіледі: textarea/input мәні, `.md`, pre, code, contenteditable, `[data-noi18n]`.
+- Сервер `/i18n.js` алдына `window.LAMO_LANG` + `LAMO_DICT` (`i18n/<lang>.json`) қосады; тіл `STORE/lang.json` (`GET/POST /api/lang`). Ауыстырғыш — nav оң жақ жоғарғы бұрышы (ҚАЗ/РУС/ENG), басқанда бет қайта жүктеледі.
+- Жаңа мәтін қосылса: `python tools/i18n_extract.py` → `i18n/kk_keys.json`; аударма `i18n/tr1.txt` (N=кілт реті) немесе `i18n/tr2.txt` (kk⇥ru⇥en, Python жағының мәтіні) → `python tools/i18n_build.py` → ru.json/en.json. tr1 нөмірлері kk_keys ретіне байланған — extract-тан кейін жаңа жолдарды tr2-ге жаз.
+- Әзірге аударылмаған: desktop.py трей мәзірі, lamo_setup MessageBox, server.py Claude-қа жазатын қорытынды (ол әдейі қазақша).
