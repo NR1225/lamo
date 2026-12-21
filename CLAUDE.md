@@ -89,7 +89,7 @@
   `install.ps1` → `%LOCALAPPDATA%\Programs\<Lamo|LamoPro>`, жұмыс үстелі + Бастау белгішесі, іске қосады (қосулы Lamo/LamoPro-ны алдымен жабады). PS 5.1 үшін BOM-мен сақта.
 - Орнатуда рұқсат: `~/.claude/lamo_consent.json` (`hooks`, `agents_md`, `commands`); жоқ болса жиналған exe бір рет MessageBox сұрайды (`lamo_setup.consent`).
 - hook-тар репода `hooks/` (жұмыс нұсқасы `~/.claude/hooks`; build алдында `sync_hooks.cmd`). Құжат: README.md (en) / README.kk.md / README.ru.md, `installer/LAMO.md` (AI-ға, en).
-- GitHub: https://github.com/NR1225/lamo (public, MIT), Release v1.0.0 — екі zip + `LamoSetup.exe`/`LamoProSetup.exe`. Жаңа нұсқа: `build.cmd` → `gh release create vX dist/*-portable.zip dist/*Setup.exe`.
+- GitHub: https://github.com/NR1225/lamo (public, MIT), Release v1.0.0, v1.1.0 (kk/ru/en) — екі zip + `LamoSetup.exe`/`LamoProSetup.exe`. Жаңа нұсқа: `build.cmd` → `gh release create vX dist/*-portable.zip dist/*Setup.exe`.
 - Бір файлдық орнатқыш: `Setup.spec` (+`installer_exe.py`, onefile, env `LAMO_SETUP_NAME`) `dist/<NAME>`-ді ішіне салады → уақытша папкада `install.ps1` жүреді. Lamo.exe жалғыз жұмыс істемейді (onedir, `_internal` + `lamoc.exe` керек).
 - Осы компьютерде орнатылғаны: жеңіл Lamo, `%LOCALAPPDATA%\Programs\Lamo\Lamo.exe` (`lamo_app.json` соны көрсетеді).
 
